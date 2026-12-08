@@ -1,2 +1,5 @@
 [functions.workflow-review]
 verify_jwt = false
+
+[functions.workflow-review-owner]
+verify_jwt = false
