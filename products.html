@@ -1,232 +1,97 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Products | Digital Avalokan</title>
-
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="style.css">
-
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXX"></script>
-
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-
-gtag('config', 'G-XXXXXXXX');
-</script>
-
-</head>
-
-<body>
-
-<!-- NAVBAR -->
-
-<header>
-
-<nav class="navbar">
-
-<div class="logo">
-<img src="logo.png">
-</div>
-
-<div class="menu-toggle" id="menu-toggle">
-☰
-</div>
-
-<ul class="nav-links" id="nav-menu">
-
-<li><a href="index.html">Home</a></li>
-<li><a href="vision.html">Vision</a></li>
-<li><a href="products.html">Products</a></li>
-<li><a href="about.html">About</a></li>
-<li><a href="blog.html">Blog</a></li>
-<li><a href="contact.html">Contact</a></li>
-
-</ul>
-
-</nav>
-
-</header>
-
-
-<!-- HERO -->
-
-<section class="hero">
-
-<h1>
-Our <span class="highlight">Products</span>
-</h1>
-
-<p>
-
-Digital Avalokan develops AI-powered systems designed to automate,
-optimize and scale real estate sales pipelines.
-
-</p>
-
-</section>
-
-
-<!-- PRODUCTS -->
-
-<section class="section">
-
-<div class="problem-grid">
-
-
-<!-- SALESSETU -->
-
-<div class="card">
-
-<h3>SalesSetu</h3>
-
-<p>
-
-SalesSetu is an AI-powered lead qualification and follow-up automation
-platform built specifically for modern real estate teams.
-
-It captures leads from ads, qualifies prospects using AI voice agents,
-and automates WhatsApp follow-ups until prospects are ready to buy.
-
-</p>
-
-<a href="https://salessetu.in" class="cta">
-Visit SalesSetu
-</a>
-
-</div>
-
-
-<!-- ADSSETU -->
-
-<div class="card">
-
-<h3>AdsSetu</h3>
-
-<p>
-
-AdsSetu is an upcoming AI-driven advertising optimization platform
-designed to improve performance of real estate marketing campaigns
-across Meta Ads and Google Ads.
-
-The system will automatically analyze campaign data and optimize
-budgets, targeting and creatives.
-
-</p>
-
-<p style="color:#22e6c5;font-weight:500;">
-Coming Soon
-</p>
-
-</div>
-
-
-<!-- SALES INTELLIGENCE -->
-
-<div class="card">
-
-<h3>Sales Intelligence</h3>
-
-<p>
-
-Sales Intelligence will be a complete AI-powered sales management
-platform for brokerages and property developers.
-
-It will provide pipeline analytics, lead scoring, sales forecasting
-and automated workflow management.
-
-</p>
-
-<p style="color:#22e6c5;font-weight:500;">
-Future Product
-</p>
-
-</div>
-
-
-</div>
-
-</section>
-
-
-<!-- FOOTER -->
-
-<footer>
-
-<div class="footer-grid">
-
-<div class="footer-col">
-
-<h3>Digital Avalokan</h3>
-
-<p>
-
-Building the intelligence layer for modern real estate businesses.
-
-</p>
-
-</div>
-
-
-<div class="footer-col">
-
-<h3>Products</h3>
-
-<a href="https://salessetu.in">SalesSetu</a>
-
-</div>
-
-
-<div class="footer-col">
-
-<h3>Company</h3>
-
-<a href="vision.html">Vision</a>
-<a href="contact.html">Contact</a>
-
-</div>
-
-
-<div class="footer-col">
-
-<h3>Connect</h3>
-
-<a href="https://linkedin.com/in/satendrasingh27" target="_blank">LinkedIn</a>
-<a href="mailto:contact@digitalavalokan.com">Email</a>
-
-</div>
-
-</div>
-
-<div class="footer-bottom">
-
-© 2025 Digital Avalokan
-
-</div>
-
-</footer>
-
-
-<!-- MOBILE MENU SCRIPT -->
-
-<script>
-
-const toggle = document.getElementById("menu-toggle");
-const menu = document.getElementById("nav-menu");
-
-toggle.onclick = function(){
-menu.classList.toggle("active");
-}
-
-</script>
-
-</body>
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Automation Products | Digital Avalokan</title>
+    <meta
+      name="description"
+      content="Discover SalesSetu, Digital Avalokan’s real estate sales automation product."
+    />
+    <link rel="canonical" href="https://digitalavalokan.com/products" />
+    <meta
+      property="og:title"
+      content="Automation Products | Digital Avalokan"
+    />
+    <meta
+      property="og:description"
+      content="Discover SalesSetu, Digital Avalokan’s real estate sales automation product."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://digitalavalokan.com/products" />
+    <meta property="og:image" content="https://digitalavalokan.com/logo.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/analytics.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast">
+      <div class="wrap navrow">
+        <a class="brand" href="/" aria-label="Digital Avalokan home"
+          ><img
+            src="/assets/wordmark.webp"
+            alt="Digital Avalokan AI"
+            width="360"
+            height="92"
+            style="height: auto"
+        /></a>
+        <nav aria-label="Main">
+          <a href="/index.html#services">Services</a
+          ><a href="/salessetu.html">SalesSetu</a><a href="/blog.html">Blog</a
+          ><a href="/about.html">About</a
+          ><a href="/contact.html" class="contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="subhero">
+        <div class="wrap">
+          <p class="kicker">Products</p>
+          <h1>Software for real estate sales.</h1>
+          <p class="intro">
+            SalesSetu brings enquiry ownership, follow-up worklists and site
+            visits into one workflow for brokers and builders.
+          </p>
+          <div class="actions">
+            <a class="button secondary" href="/salessetu.html"
+              >Explore SalesSetu</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          <h2>Need a custom workflow?</h2>
+          <p class="intro">
+            Our agency can map a workflow around the CRM and channels your team
+            already uses.
+          </p>
+          <div class="actions">
+            <a class="button" href="/contact.html">Request a workflow review</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap footrow">
+        <a class="brand" href="/" aria-label="Digital Avalokan home"
+          ><img
+            src="/assets/wordmark.webp"
+            alt="Digital Avalokan AI"
+            width="360"
+            height="92"
+            style="height: auto"
+        /></a>
+        <nav class="footerlinks" aria-label="Footer">
+          <a href="/vision.html">Vision</a><a href="/products.html">Products</a
+          ><a href="/blog.html">Blog</a
+          ><a href="https://www.linkedin.com/in/satendrasingh27/"
+            >Founder on LinkedIn</a
+          ><a href="mailto:contact@digitalavalokan.com">Email us</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
 </html>
