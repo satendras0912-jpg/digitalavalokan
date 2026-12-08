@@ -24,6 +24,7 @@
     <link rel="icon" href="/favicon.png" />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/analytics.js"></script>
+    <script defer src="/workflow-review.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -51,60 +52,39 @@
       <section class="subhero">
         <div class="wrap">
           <p class="kicker">Contact the agency</p>
-          <h1>Tell us about your workflow.</h1>
-          <p class="intro">
-            Where do enquiries arrive, who handles them, and which step is
-            hardest to keep track of? Send us an example so we can discuss what
-            to automate first.
-          </p>
-          <div class="actions">
-            <a
-              class="button"
-              href="mailto:contact@digitalavalokan.com?subject=Agency%20workflow%20review&amp;body=Business%20and%20location%3A%0ALead%20sources%3A%0AWhere%20follow-up%20slows%20down%3A%0AWhat%20I%20would%20like%20to%20improve%3A%0A"
-              data-event="agency_email_click"
-              >Email your review request</a
-            >
-          </div>
+          <h1>Request a workflow review.</h1>
+          <p class="intro">Tell us where an enquiry slows down. Digital Avalokan will use your details to follow up about your workflow.</p>
         </div>
       </section>
-      <section class="section">
-        <div class="wrap">
-          <div class="split">
-            <div>
-              <h2>Start with one enquiry.</h2>
-              <p class="intro">
-                Include your business, your lead sources and the follow-up step
-                you want to improve. The email button opens a draft in your mail
-                app. You can also write directly to
-                <a
-                  class="textlink"
-                  href="mailto:contact@digitalavalokan.com"
-                  data-event="agency_email_click"
-                  >contact@digitalavalokan.com</a
-                >.
-              </p>
+      <section class="section" aria-labelledby="review-title">
+        <div class="wrap enquiry-layout">
+          <form class="enquiry-form" id="workflow-review" action="https://fgtxbwvpghpkurpabvor.supabase.co/functions/v1/workflow-review" method="post">
+            <h2 id="review-title">Your enquiry</h2>
+            <p>All fields are required unless marked optional.</p>
+            <div class="enquiry-fields">
+              <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
+              <label>Business name<input name="business" autocomplete="organization" maxlength="160" required></label>
+              <label class="wide">Email address<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+              <label class="wide">Where do your enquiries come from? <span>(optional)</span>
+                <input name="lead_sources" maxlength="200" placeholder="For example, WhatsApp, Google Ads or property portals">
+              </label>
+              <label class="wide">What would you like to improve?
+                <textarea name="workflow" rows="4" minlength="10" maxlength="2000" required placeholder="For example, our advisors receive enquiries but sometimes miss the second follow-up."></textarea>
+              </label>
             </div>
-            <div>
-              <h3>Other ways to connect</h3>
-              <ul class="channels">
-                <li>
-                  <a
-                    class="textlink"
-                    href="https://www.linkedin.com/in/satendrasingh27/"
-                    >Connect with Satendra Singh on LinkedIn</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="textlink"
-                    href="https://www.salessetu.in/?utm_source=digitalavalokan&amp;utm_medium=referral&amp;utm_campaign=product_page#demo"
-                    data-event="salessetu_demo_click"
-                    >Request a SalesSetu product demo</a
-                  >
-                </li>
-              </ul>
-            </div>
-          </div>
+            <div hidden aria-hidden="true"><label>Leave this blank <input name="website_confirm" tabindex="-1" autocomplete="off"></label></div>
+            <label class="enquiry-consent"><input type="checkbox" name="consent" value="yes" required><span>I agree that Digital Avalokan may contact me about this workflow review.</span></label>
+            <button class="button" type="submit">Send review request</button>
+            <p id="enquiry-status" role="status" aria-live="polite" tabindex="-1"></p>
+          </form>
+          <aside class="enquiry-aside">
+            <h3>Looking for SalesSetu?</h3>
+            <p>For a walkthrough of the real estate product, book a demo with the SalesSetu team.</p>
+            <a class="textlink" href="https://www.salessetu.in/?utm_source=digitalavalokan&amp;utm_medium=referral&amp;utm_campaign=product_page#demo" data-event="salessetu_demo_click">Book a SalesSetu demo</a>
+            <h3>Contact the agency directly</h3>
+            <p><a class="textlink" href="mailto:contact@digitalavalokan.com" data-event="agency_email_click">contact@digitalavalokan.com</a></p>
+            <a class="textlink" href="https://www.linkedin.com/in/satendrasingh27/">Founder on LinkedIn</a>
+          </aside>
         </div>
       </section>
     </main>
