@@ -1,2 +1,3 @@
 /
-  Link: </style.css>; rel=preload; as=style
+  Cache-Control: public, max-age=120, must-revalidate
+  Link: </assets/wordmark.webp>; rel=preload; as=image
