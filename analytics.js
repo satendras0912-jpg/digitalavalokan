@@ -48,7 +48,7 @@ if (!choice && !document.querySelector("[data-consent-status]")) {
   panel.className = "consent-panel";
   panel.setAttribute("aria-label", "Optional website analytics");
   panel.innerHTML =
-    '<div class="wrap"><p>May we use Google Analytics to measure visits and agency enquiries? <a href="/cookie-policy.html">Cookie policy</a></p><div class="actions"><button type="button" class="button" data-consent="allow">Allow analytics</button><button type="button" class="button secondary" data-consent="decline">Decline analytics</button></div></div>';
+    '<div class="wrap"><p>May we use Google Analytics to measure visits and agency enquiries? <a href="/cookie-policy">Cookie policy</a></p><div class="actions"><button type="button" class="button" data-consent="allow">Allow analytics</button><button type="button" class="button secondary" data-consent="decline">Decline analytics</button></div></div>';
   document.querySelector("footer")?.before(panel);
 }
 document.addEventListener("click", (event) => {
