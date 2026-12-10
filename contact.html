@@ -3,19 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Request a Workflow Review | Digital Avalokan</title>
+    <title>Discuss Your Agency Brief | Digital Avalokan</title>
     <meta
       name="description"
-      content="Contact Digital Avalokan about your marketing automation workflow or request a SalesSetu product demo."
+      content="Discuss ad videos, Meta Ads, Google Ads or custom AI automation with Digital Avalokan."
     />
     <link rel="canonical" href="https://digitalavalokan.com/contact" />
     <meta
       property="og:title"
-      content="Request a Workflow Review | Digital Avalokan"
+      content="Discuss Your Agency Brief | Digital Avalokan"
     />
     <meta
       property="og:description"
-      content="Contact Digital Avalokan about your marketing automation workflow or request a SalesSetu product demo."
+      content="Discuss ad videos, Meta Ads, Google Ads or custom AI automation with Digital Avalokan."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://digitalavalokan.com/contact" />
@@ -39,7 +39,7 @@
             style="height: auto"
         /></a>
         <nav aria-label="Main">
-          <a href="/index.html#services">Services</a
+          <a href="/services.html">Services</a
           ><a href="/salessetu.html">SalesSetu</a><a href="/blog.html">Blog</a
           ><a href="/about.html">About</a
           ><a href="/contact.html" class="contact" aria-current="page"
@@ -52,38 +52,122 @@
       <section class="subhero">
         <div class="wrap">
           <p class="kicker">Contact the agency</p>
-          <h1>Request a workflow review.</h1>
-          <p class="intro">Tell us where an enquiry slows down. Digital Avalokan will use your details to follow up about your workflow.</p>
+          <h1>Tell us about your project.</h1>
+          <p class="intro">
+            Share your offer, campaign goal or workflow challenge. Our agency
+            team will review your brief and follow up by email.
+          </p>
         </div>
       </section>
       <section class="section" aria-labelledby="review-title">
         <div class="wrap enquiry-layout">
-          <form class="enquiry-form" id="workflow-review" action="https://fgtxbwvpghpkurpabvor.supabase.co/functions/v1/workflow-review" method="post">
+          <form
+            class="enquiry-form"
+            id="workflow-review"
+            action="https://fgtxbwvpghpkurpabvor.supabase.co/functions/v1/workflow-review"
+            method="post"
+          >
             <h2 id="review-title">Your enquiry</h2>
             <p>All fields are required unless marked optional.</p>
             <div class="enquiry-fields">
-              <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
-              <label>Business name<input name="business" autocomplete="organization" maxlength="160" required></label>
-              <label class="wide">Email address<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-              <label class="wide">Where do your enquiries come from? <span>(optional)</span>
-                <input name="lead_sources" maxlength="200" placeholder="For example, WhatsApp, Google Ads or property portals">
+              <label
+                >Your name<input
+                  name="name"
+                  autocomplete="name"
+                  maxlength="100"
+                  required
+              /></label>
+              <label
+                >Business name<input
+                  name="business"
+                  autocomplete="organization"
+                  maxlength="160"
+                  required
+              /></label>
+              <label class="wide"
+                >Email address<input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  maxlength="254"
+                  required
+              /></label>
+              <label class="wide"
+                >Where do your enquiries come from? <span>(optional)</span>
+                <input
+                  name="lead_sources"
+                  maxlength="200"
+                  placeholder="For example, WhatsApp, Google Ads or property portals"
+                />
               </label>
-              <label class="wide">What would you like to improve?
-                <textarea name="workflow" rows="4" minlength="10" maxlength="2000" required placeholder="For example, our advisors receive enquiries but sometimes miss the second follow-up."></textarea>
+              <label class="wide"
+                >What would you like us to create, manage or automate?
+                <textarea
+                  name="workflow"
+                  rows="4"
+                  minlength="10"
+                  maxlength="2000"
+                  required
+                  placeholder="For example, we need a launch video and want to track which campaigns lead to bookings."
+                ></textarea>
               </label>
             </div>
-            <div hidden aria-hidden="true"><label>Leave this blank <input name="website_confirm" tabindex="-1" autocomplete="off"></label></div>
-            <label class="enquiry-consent"><input type="checkbox" name="consent" value="yes" required><span>I agree that Digital Avalokan may contact me about this workflow review.</span></label>
-            <button class="button" type="submit">Send review request</button>
-            <p id="enquiry-status" role="status" aria-live="polite" tabindex="-1"></p>
+            <div hidden aria-hidden="true">
+              <label
+                >Leave this blank
+                <input name="website_confirm" tabindex="-1" autocomplete="off"
+              /></label>
+            </div>
+            <label class="enquiry-consent"
+              ><input
+                type="checkbox"
+                name="consent"
+                value="yes"
+                required
+              /><span
+                >I agree that Digital Avalokan may contact me about this
+                request.</span
+              ></label
+            >
+            <p class="fine">
+              See how we handle your enquiry in our
+              <a class="textlink" href="/privacy-policy.html">Privacy Policy</a
+              >.
+            </p>
+            <button class="button" type="submit">Send agency enquiry</button>
+            <p
+              id="enquiry-status"
+              role="status"
+              aria-live="polite"
+              tabindex="-1"
+            ></p>
           </form>
           <aside class="enquiry-aside">
             <h3>Looking for SalesSetu?</h3>
-            <p>For a walkthrough of the real estate product, book a demo with the SalesSetu team.</p>
-            <a class="textlink" href="https://www.salessetu.in/?utm_source=digitalavalokan&amp;utm_medium=referral&amp;utm_campaign=product_page#demo" data-event="salessetu_demo_click">Book a SalesSetu demo</a>
+            <p>
+              For a walkthrough of the real estate product, book a demo with the
+              SalesSetu team.
+            </p>
+            <a
+              class="textlink"
+              href="https://www.salessetu.in/?utm_source=digitalavalokan&amp;utm_medium=referral&amp;utm_campaign=product_page#demo"
+              data-event="salessetu_demo_click"
+              >Book a SalesSetu demo</a
+            >
             <h3>Contact the agency directly</h3>
-            <p><a class="textlink" href="mailto:contact@digitalavalokan.com" data-event="agency_email_click">contact@digitalavalokan.com</a></p>
-            <a class="textlink" href="https://www.linkedin.com/in/satendrasingh27/">Founder on LinkedIn</a>
+            <p>
+              <a
+                class="textlink"
+                href="mailto:contact@digitalavalokan.com"
+                data-event="agency_email_click"
+                >contact@digitalavalokan.com</a
+              >
+            </p>
+            <a
+              class="textlink"
+              href="https://www.linkedin.com/in/satendrasingh27/"
+              >Founder on LinkedIn</a
+            >
           </aside>
         </div>
       </section>
@@ -99,11 +183,18 @@
             style="height: auto"
         /></a>
         <nav class="footerlinks" aria-label="Footer">
+          <a class="textlink" href="/services.html">Services</a>
           <a href="/vision.html">Vision</a><a href="/products.html">Products</a
           ><a href="/blog.html">Blog</a
           ><a href="https://www.linkedin.com/in/satendrasingh27/"
             >Founder on LinkedIn</a
           ><a href="mailto:contact@digitalavalokan.com">Email us</a>
+          <a class="textlink" href="/privacy-policy.html">Privacy</a
+          ><a class="textlink" href="/terms.html">Terms</a
+          ><a class="textlink" href="/cookie-policy.html">Cookies</a
+          ><a class="textlink" href="/cancellation-refund.html"
+            >Cancellation &amp; refunds</a
+          >
         </nav>
       </div>
     </footer>
