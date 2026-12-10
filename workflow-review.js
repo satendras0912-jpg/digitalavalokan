@@ -2,17 +2,35 @@
   const form = document.getElementById("workflow-review");
   const status = document.getElementById("enquiry-status");
   const button = form.querySelector("button[type=submit]");
+  const topics = {
+    "ad-video-production": "Ad video production",
+    "meta-ads": "Meta Ads management",
+    "google-ads": "Google Ads management",
+    "business-ai-automation": "Custom AI automation",
+  };
+  const serviceKey = new URLSearchParams(location.search).get("service");
+  const topic = Object.hasOwn(topics, serviceKey) ? topics[serviceKey] : "";
+  const brief = form.elements.namedItem("workflow");
+  if (topic) {
+    document.getElementById("review-title").textContent = topic + " enquiry";
+    brief.maxLength = 2000 - topic.length - 3;
+  }
   let requestId, fingerprint;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (button.disabled) return;
     const payload = new URLSearchParams(new FormData(form));
+    if (topic) payload.set("workflow", topic + " — " + brief.value.trim());
     try {
-      const campaign = JSON.parse(sessionStorage.getItem("agencyCampaign") || "{}");
+      const campaign = JSON.parse(
+        sessionStorage.getItem("agencyCampaign") || "{}",
+      );
       for (const field of ["utm_source", "utm_medium", "utm_campaign"]) {
         if (campaign[field]) payload.set(field, campaign[field]);
       }
-    } catch { /* Optional campaign context. */ }
+    } catch {
+      /* Optional campaign context. */
+    }
     if (fingerprint !== payload.toString()) {
       fingerprint = payload.toString();
       requestId = crypto.randomUUID();
@@ -22,20 +40,29 @@
     status.textContent = "Sending your request…";
     try {
       const response = await fetch(form.action, {
-        method: "POST", headers: { Accept: "application/json" },
-        body: payload, credentials: "omit", signal: AbortSignal.timeout(20000)
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: payload,
+        credentials: "omit",
+        signal: AbortSignal.timeout(20000),
       });
       const result = await response.json();
       if (!response.ok || result.reference !== requestId) {
-        status.textContent = result.error || "We could not confirm your request. Please retry or email the agency.";
+        status.textContent =
+          result.error ||
+          "We could not confirm your request. Please retry or email the agency.";
         return;
       }
-      status.textContent = "Your request has been received. Your reference is " + result.reference + ". We’ll follow up by email.";
+      status.textContent =
+        "Your request has been received. Your reference is " +
+        result.reference +
+        ". We’ll follow up by email.";
       form.reset();
       fingerprint = undefined;
       document.dispatchEvent(new Event("agency:review-received"));
     } catch {
-      status.textContent = "We could not confirm delivery. Please retry with the same details or email the agency.";
+      status.textContent =
+        "We could not confirm delivery. Please retry with the same details or email the agency.";
     } finally {
       button.disabled = false;
       status.focus();
