@@ -14,6 +14,14 @@
   for (const [name,items] of [["sector",auditModel.sectors],["tool",auditModel.tools]]) {
     for(const [key,[label]] of Object.entries(items)) fields.namedItem(name).add(new Option(label,key));
   }
+  const sectorByPage = {
+    "real-estate":"property", "interior-designers":"design", "coaching-institutes":"education",
+    "clinics":"clinic", "local-businesses":"local"
+  };
+  const industry = new URLSearchParams(location.search).get("industry");
+  if (Object.hasOwn(sectorByPage, industry)) {
+    fields.namedItem("sector").value = sectorByPage[industry];
+  }
   for(const check of auditModel.checks){
     const group=make("fieldset");
     group.className="choices";

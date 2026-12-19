@@ -16,9 +16,9 @@
     <link rel="stylesheet" href="/style.css?v=20261219-15" />
     <link rel="stylesheet" href="/automation-audit.css" />
     <script defer src="/analytics.js?v=20261219-15"></script>
-    <script defer src="/audit-model.js"></script>
-    <script defer src="/automation-audit.js?v=20261219-15"></script>
-    <script defer src="/workflow-review.js?v=20261219-15"></script>
+    <script defer src="/audit-model.js?v=20261219-17"></script>
+    <script defer src="/automation-audit.js?v=20261219-17"></script>
+    <script defer src="/workflow-review.js?v=20261219-17"></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -177,6 +177,7 @@
             <form id="workflow-review" method="post" action="https://fgtxbwvpghpkurpabvor.supabase.co/functions/v1/workflow-review">
               <fieldset id="contact-fields">
                 <legend class="kicker">Your contact details</legend>
+                  <p>Describe your business process only. Leave out individual customer, student and patient details.</p>
                 <div class="audit-pair">
                   <label class="field">Your name<input name="name" required maxlength="100" autocomplete="name" /></label>
                   <label class="field">Business name<input name="business" required maxlength="160" autocomplete="organization" /></label>

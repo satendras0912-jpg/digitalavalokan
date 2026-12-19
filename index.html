@@ -740,6 +740,12 @@ details p {
 .consent-panel p,.consent-panel label{font-size:.87rem;line-height:1.4}
 @media(max-width:780px){.consent-panel label{margin-top:7px}.consent-panel .actions{width:100%}.consent-panel .button{flex:1;padding-inline:7px}}
 @media print{.consent-panel{display:none}}
+
+.industry-list{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line);scroll-margin-top:24px}
+.industry-list h3{flex-basis:100%;font-size:1.4rem;margin-bottom:6px}
+.industry-list a{padding-block:6px;text-decoration:none}
+.industry-list a:hover{text-decoration:underline}
+@media(max-width:560px){.industry-list{display:grid;gap:4px}.industry-list a{padding-block:10px}}
     </style>
     <script defer src="/analytics.js?v=20261219-15"></script>
     <script type="application/ld+json">
@@ -933,6 +939,14 @@ details p {
               <p class="guide-link"><a class="textlink" href="/blog/whatsapp-crm-automation-noida">Connect WhatsApp and your CRM</a></p>
             </article>
           </div>
+          <nav class="industry-list" id="industries" aria-label="Industries">
+            <h3>Explore by industry</h3>
+            <a class="textlink" href="/industries/real-estate" data-event="industry_open">Real estate →</a>
+            <a class="textlink" href="/industries/interior-designers" data-event="industry_open">Interior designers →</a>
+            <a class="textlink" href="/industries/coaching-institutes" data-event="industry_open">Coaching institutes →</a>
+            <a class="textlink" href="/industries/clinics" data-event="industry_open">Clinics →</a>
+            <a class="textlink" href="/industries/local-businesses" data-event="industry_open">Local businesses →</a>
+          </nav>
         </div>
       </section>
       <section class="section feature">
