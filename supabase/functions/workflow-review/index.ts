@@ -42,6 +42,7 @@ Deno.serve(async (request: Request) => {
     const data = new URLSearchParams(await new Blob(chunks as BlobPart[]).text());
     const field = (key: string) => (data.get(key) || "").trim();
     const body = {
+      ...(field("consent_version")==="workflow-review-v2" ? {consent_version:"workflow-review-v2"} : {}),
       name: field("name"), business: field("business"), email: field("email").toLowerCase(),
       lead_sources: field("lead_sources"), workflow: field("workflow"),
       utm_source: field("utm_source"), utm_medium: field("utm_medium"), utm_campaign: field("utm_campaign")
@@ -49,7 +50,7 @@ Deno.serve(async (request: Request) => {
     const id = data.has("request_id") ? field("request_id") : crypto.randomUUID();
     if (field("consent") !== "yes" || field("website_confirm") || !uuid.test(id) ||
         !body.name || body.name.length > 100 || !body.business || body.business.length > 160 ||
-        body.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) ||
+        body.email.length > 254 || !/^[a-z0-9_+%.'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(body.email) ||
         body.workflow.length < 10 || body.workflow.length > 2000 || body.lead_sources.length > 200 ||
         [body.utm_source, body.utm_medium, body.utm_campaign].some(tag => tag.length > 100)) {
       return reply(422, {error: "Check your name, business, email, workflow description and consent, then try again."});
