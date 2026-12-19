@@ -41,8 +41,9 @@
     <section class="panel">
       <div class="toolbar"><h2>Enquiry register</h2><button id="add">+ Phone or WhatsApp</button></div>
       <p class="muted">Add a contact only after an actual conversation. If a website lead called back, update that existing row instead.</p>
+      <p class="muted">Mark leads Contacted after replying. New leads still marked New after two hours trigger one owner email. The daily summary arrives at 9 am IST. Mark unwanted entries Test / spam and close requests if consent is withdrawn.</p>
       <div class="toolbar filters">
-        <label>Search <input type="search" id="search" placeholder="Business, name or email"></label>
+        <label>Search <input type="search" id="search" placeholder="Business, name, email or reference"></label>
         <label>Status <select id="stage"><option value="">All except tests</option></select></label>
       </div>
       <div id="rows"></div>
@@ -58,7 +59,7 @@
       <div id="existing">
         <label>Current status<select id="newStage"></select></label>
         <label id="when">Consultation date and time (IST)<input type="datetime-local" id="slot" min="2020-01-01T00:00" max="2099-12-31T23:59"></label>
-        <p class="muted">Record an agreed appointment here. This does not send the customer a message or calendar invitation.</p>
+        <p class="muted">Only record a time agreed with the customer. New website enquiries with email consent get a reminder about one hour before the appointment. For bookings made within the hour, it goes out on the next check before the start time. Phone, WhatsApp and older enquiries need manual follow-up. No calendar invite is sent.</p>
       </div>
       <p role="alert" id="editError"></p>
       <div class="toolbar"><button type="button" id="cancel" class="light">Cancel</button><button id="save" type="submit">Save</button></div>

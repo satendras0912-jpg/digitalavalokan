@@ -89,7 +89,7 @@ function draw(){
   const rows=byId("rows");rows.replaceChildren();
   for(const rec of all){
     if(stage?rec.stage!==stage:rec.stage==="test")continue;
-    if(![rec.name,rec.business,rec.email,rec.campaign].join(" ").toLowerCase().includes(q))continue;
+    if(![rec.name,rec.business,rec.email,rec.campaign,rec.id].join(" ").toLowerCase().includes(q))continue;
     const item=node("article"),head=node("div",undefined,"toolbar");
     const btn=node("button","Update","light");btn.onclick=()=>editRecord(rec);
     head.append(node("b",rec.business),node("span",stages[rec.stage],"pill "+rec.stage),btn);
