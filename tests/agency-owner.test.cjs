@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),{stripTypeScriptTypes}=require("node:module");
 const source=file=>fs.readFileSync(file,"utf8");
 const front=source('owner.js').replace(/init\(\);\s*$/,'');
-const edge=source('supabase/functions/agency-owner/index.ts').replace(/^import .*;$/m,'');
+const edge=source('supabase/functions/agency-owner/index.ts').replace(/^import .*;$/gm,'');
 test('IST dates, manual contacts, rebooking, cancellation, spam and campaign grouping',()=>{
   const {summary,flatten,stamp,pct}=vm.runInNewContext(front+';({summary,flatten,stamp,pct})');
   const now=Date.parse('2026-12-20T00:03:00+05:30');
@@ -38,7 +38,7 @@ test('no optional activity until permission; calls and WhatsApp never count as b
 test('server rejects anonymous, wrong-account or unverified sessions and checks booking updates',async()=>{
   const requests=[];
   let handle;
-  const ctx={URL,Response,TextDecoder,createRemoteJWKSet:()=>({}),
+  const ctx={recordBooking:async()=>{},EdgeRuntime:{waitUntil(){}},URL,Response,TextDecoder,createRemoteJWKSet:()=>({}),
     jwtVerify:async(k,j,opts)=>{
       assert.equal(opts.algorithms.join(','),'RS256');assert(opts.audience.endsWith('.apps.googleusercontent.com'));
       if(k==="invalid") throw Error();

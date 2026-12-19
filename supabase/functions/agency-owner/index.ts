@@ -1,5 +1,6 @@
 // The browser presents a Google ID token, not a Supabase user token.
 // Only the bounded, unauthenticated counter is available without owner verification.
+import { recordBooking } from "../_shared/measurement.ts";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@6.1.0";
 const client = "1071616217585-kvuqnvu10o3a1f5eqnn64k1blh60rv6l.apps.googleusercontent.com";
 
@@ -54,8 +55,16 @@ Deno.serve(async(req:Request)=>{
   let body;
   try {body=await read(req);} catch {return reply({},400);}
   if(!body || typeof body!=="object") return reply({},400);
+  if(body.action==="withdraw"){
+    if(!uuid.test(body.key)||!["ga","meta"].includes(body.field))return reply({},400);
+    const remove=body.field==="ga"?{ga_client:null}:{fbp:null,fbc:null,browser_agent:null};
+    try{
+      await db("agency_measurement?withdrawal_key=eq."+body.key,{method:"PATCH",body:JSON.stringify(remove)});
+      return reply({ok:true});
+    }catch{return reply({},503);}
+  }
   if(body.action==="count"){
-    if(!["gbp","google","other"].includes(body.channel)||!["call","whatsapp","landing"].includes(body.event))return reply({},400);
+    if(!["gbp","google","google_ads","meta","linkedin","other"].includes(body.channel)||!["call","whatsapp","landing","audit_start","audit_complete","consultation_click","email"].includes(body.event))return reply({},400);
     try {
       await db("rpc/agency_count_event",{method:"POST",body:JSON.stringify({p_channel:body.channel,p_event:body.event})});
       return reply({ok:true});
@@ -90,7 +99,11 @@ Deno.serve(async(req:Request)=>{
     }
     if(body.action==="update"){
       if(!uuid.test(body.id)||!["new","contacted","booked","cancelled","closed","test"].includes(body.stage))return reply({},422);
-      const patch={stage:body.stage,appointment:null as string|null,updated_at:new Date().toISOString()};
+      const sale=body.won!==undefined;
+      if(sale&&(typeof body.won!=="boolean"||!Number.isSafeInteger(body.paise)||body.paise<0||
+          body.paise>99999999999999||(!body.won&&body.paise!==0)||
+          (body.won&&["test","cancelled","new"].includes(body.stage))))return reply({},422);
+      const patch={...(sale?{client_won:body.won,revenue_inr:body.paise/100}:{}),stage:body.stage,appointment:null as string|null,updated_at:new Date().toISOString()};
       if(body.stage==="booked"){
         if(typeof body.appointment!=="string"||!/^20\d\d-\d\d-\d\dT\d\d:\d\d:00\+05:30$/.test(body.appointment)||!Number.isFinite(Date.parse(body.appointment)))return reply({},422);
         patch.appointment=body.appointment;
@@ -106,6 +119,9 @@ Deno.serve(async(req:Request)=>{
         const changed=await db("agency_followups?id=eq."+body.id+"&updated_at=eq."+encodeURIComponent(body.version),
           {method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(patch)});
         if(!changed?.length)return reply({},409);
+      }
+      if(body.stage==="booked"){
+        EdgeRuntime.waitUntil(recordBooking(body.id).catch(()=>console.warn("Agency booking measurement failed")));
       }
       return reply({ok:true});
     }

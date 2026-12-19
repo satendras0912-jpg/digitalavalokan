@@ -10,7 +10,7 @@ function setup(name,reply) {
   const ctx={URLSearchParams,Blob,Response,Request,crypto,TextDecoder,
     Deno:{serve:fn=>handle=fn,env:{get:k=>k==='SUPABASE_URL'?'https://db.example.org':'fixture'}},
     fetch:async (url,opts)=>{calls.push([url,JSON.parse(opts.body)]);return Response.json(reply)}};
-  vm.runInNewContext(stripTypeScriptTypes(fs.readFileSync('supabase/functions/'+name+'/index.ts','utf8')),ctx);
+  vm.runInNewContext(stripTypeScriptTypes(fs.readFileSync('supabase/functions/'+name+'/index.ts','utf8').replace(/^import .*;$/gm,'')),ctx);
   const send=(body,type='application/json')=>handle(new Request('https://example.org',{method:'POST',headers:{'Content-Type':type,accept:'application/json',origin:'https://digitalavalokan.com'},body}));
   return {calls,send};
 }

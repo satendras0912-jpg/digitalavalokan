@@ -60,7 +60,7 @@
       <div class="section wrap reading story">
         <h2>Optional Google Analytics</h2>
         <p>
-          If you allow analytics, Google Analytics 4 measures page visits and
+          If you allow analytics, Google Tag Manager loads Google Analytics 4 to measure page visits and
           events such as a demo click or successful agency enquiry. Google may
           set first-party cookies including _ga and _ga_* to distinguish
           browsers and sessions. We do not include your enquiry text, email or
@@ -68,9 +68,31 @@
         </p>
         <p>
           When you allow analytics, our agency also counts website landings,
-          call clicks and WhatsApp clicks by day and source in Supabase.
+          audit starts, completed reports, consultation link clicks, email, call and WhatsApp clicks by day and source in Supabase.
           We keep the source category in session storage for the tab.
           We do not record call audio or WhatsApp messages through these links.
+        </p>
+        <h2>Optional Meta ad measurement</h2>
+        <p>
+          This is separate from analytics. If you allow it, Meta Pixel can receive the page URL,
+          browser information and events for a page view and a successful agency enquiry.
+          Meta may set _fbp and _fbc cookies to identify a browser or ad click.
+          Our server can send the same enquiry to Meta’s Conversions API with a matching event ID.
+          This helps Meta count the enquiry once.
+        </p>
+        <h2>Confirmed consultations</h2>
+        <p>
+          When you send a request with measurement enabled, we can associate a Google Analytics
+          client ID (analytics) or Meta browser and click IDs and browser type (ad measurement)
+          with that request in Supabase. We use those IDs to report the first confirmed
+          consultation to the services you allowed. We skip these reports without the matching IDs.
+          We remove the identifiers after 30 days in a daily cleanup. We do not include
+          your audit answers, name, email, notes, appointment time or payment amounts in these events.
+        </p>
+        <p>
+          You can withdraw either choice below. A random reference stored in this browser lets us
+          remove the corresponding IDs from recent requests. This cannot recall reports already sent.
+          If you cleared storage or changed devices, email contact@digitalavalokan.com with your enquiry reference.
         </p>
         <h2>Campaign attribution</h2>
         <p>
@@ -81,7 +103,7 @@
         </p>
         <h2>Your choice</h2>
         <p>
-          Your analytics preference is saved in local storage for this browser.
+          Your measurement preferences are saved in local storage for this browser.
           You can change it below. You may also clear site data in your browser.
           Hosting services may use technical storage to operate or protect the
           site.
@@ -92,7 +114,7 @@
           another service where its own cookies and notices apply.
         </p>
         <section aria-labelledby="prefs">
-          <h2 id="prefs">Analytics preferences</h2>
+          <h2 id="prefs">Measurement preferences</h2>
           <p data-consent-status aria-live="polite"></p>
           <div class="actions">
             <button type="button" class="button" data-consent="allow">
@@ -105,7 +127,11 @@
               Decline analytics
             </button>
           </div>
-          <noscript>JavaScript is off. Analytics is inactive.</noscript>
+          <div class="actions">
+            <button type="button" class="button" data-consent="meta-allow">Allow Meta measurement</button>
+            <button type="button" class="button secondary" data-consent="meta-decline">Decline Meta measurement</button>
+          </div>
+          <noscript>JavaScript is off. Optional measurement is inactive.</noscript>
         </section>
       </div>
     </main>

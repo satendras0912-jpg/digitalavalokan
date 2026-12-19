@@ -23,20 +23,20 @@
   </section>
   <section hidden id="dashboard">
     <div class="toolbar"><h1>Agency overview</h1>
-      <label>Enquiries received <select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All dates</option></select></label>
+      <label>Reporting period <select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All dates</option></select></label>
       <button id="refresh">Refresh</button>
     </div>
     <p class="muted" id="sync"></p>
     <div class="cards" id="metrics"></div>
-    <p class="muted">Conversion = booked consultations ÷ enquiries received in the selected period. A reschedule counts once. Cancelled bookings and tests do not count as bookings.</p>
+    <p class="muted">Conversion = booked consultations ÷ enquiries received in the selected period. A reschedule counts once. Revenue is the cumulative amount you recorded for leads received in this period, not a payment-date report. Cancelled bookings and tests do not count as bookings.</p>
     <section class="panel">
-      <h2>Website activity</h2>
-      <div class="scroll"><table><thead><tr><th>Source</th><th>Landings</th><th>Call clicks</th><th>WhatsApp clicks</th></tr></thead><tbody id="activity"></tbody></table></div>
-      <p class="muted">Consent-based counts from rollout on 19 Dec 2026. Clicks indicate intent only. No call or message is confirmed here. Landings count visits to an entry page and may include repeats.</p>
+      <h2>Website activity by source</h2>
+      <div class="scroll"><table><thead><tr><th>Source</th><th>Landings</th><th>Audit starts</th><th>Reports viewed</th><th>Consultation clicks</th><th>Email clicks</th><th>Call clicks</th><th>WhatsApp clicks</th></tr></thead><tbody id="activity"></tbody></table></div>
+      <p class="muted">Consent-based counts from rollout on 19 Dec 2026. Clicks indicate intent only. No call or message is confirmed here. Landings count visits, not unique people. Audit counts are per attempt, including visitors who leave without sharing their details. A report edit is counted once.</p>
     </section>
     <section class="panel">
       <h2>Enquiries by campaign</h2>
-      <div class="scroll"><table><thead><tr><th>Source / campaign</th><th>Enquiries</th><th>Booked</th><th>Conversion</th></tr></thead><tbody id="campaigns"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Source / campaign</th><th>Enquiries</th><th>Booked</th><th>Conversion</th><th>Clients won</th><th>Collected</th></tr></thead><tbody id="campaigns"></tbody></table></div>
     </section>
     <section class="panel">
       <div class="toolbar"><h2>Enquiry register</h2><button id="add">+ Phone or WhatsApp</button></div>
@@ -65,6 +65,11 @@
         <label>Current status<select id="newStage"></select></label>
         <label id="when">Consultation date and time (IST)<input type="datetime-local" id="slot" min="2020-01-01T00:00" max="2099-12-31T23:59"></label>
         <p class="muted">Only record a time agreed with the customer. New website enquiries with email consent get a reminder about one hour before the appointment. For bookings made within the hour, it goes out on the next check before the start time. Phone, WhatsApp and older enquiries need manual follow-up. No calendar invite is sent.</p>
+        <div id="outcome">
+          <label><input type="checkbox" id="won"> Client won</label>
+          <label id="amountLabel">Total collected so far (₹)<input id="amount" type="number" min="0" step="0.01" max="999999999999.99" required></label>
+          <p class="muted">Enter the cumulative amount after refunds. A sale is tracked separately from a booked consultation.</p>
+        </div>
       </div>
       <p role="alert" id="editError"></p>
       <div class="toolbar"><button type="button" id="cancel" class="light">Cancel</button><button id="save" type="submit">Save</button></div>

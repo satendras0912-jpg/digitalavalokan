@@ -24,7 +24,7 @@
     document.getElementById("review-title").textContent = topic + " enquiry";
     brief.maxLength = 2000 - topic.length - 3;
   }
-  let requestId, fingerprint;
+  let requestId, fingerprint, eventKey, withdrawalKey;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (button.disabled) return;
@@ -43,8 +43,11 @@
     if (fingerprint !== payload.toString()) {
       fingerprint = payload.toString();
       requestId = crypto.randomUUID();
+      eventKey = crypto.randomUUID();
+      withdrawalKey = crypto.randomUUID();
     }
     payload.set("request_id", requestId);
+    try {window.agencyMeasurement?.(payload,eventKey,withdrawalKey);} catch { /* Always allow enquiry delivery. */ }
     button.disabled = true;
     status.textContent = "Sending your request…";
     try {
@@ -68,7 +71,9 @@
         ". We’ll follow up by email.";
       form.reset();
       fingerprint = undefined;
-      document.dispatchEvent(new Event("agency:review-received"));
+      const accepted=new Event("agency:review-received");
+      accepted.measurementId=eventKey;
+      document.dispatchEvent(accepted);
     } catch {
       status.textContent =
         "We could not confirm delivery. Please retry with the same details or email the agency.";

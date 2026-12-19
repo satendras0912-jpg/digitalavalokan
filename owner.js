@@ -15,6 +15,8 @@ const stamp = time => new Date(new Date(time).getTime()+19800000).toISOString().
 const date = time => stamp(time).replace("T"," ")+" IST";
 const pct = (x,y) => y ? (100*x/y).toFixed(1)+"%" : "—";
 const isBooked = lead => lead.stage==="booked" && Boolean(lead.appointment);
+const rupees = n => "₹"+(n/100).toLocaleString("en-IN",{maximumFractionDigits:2});
+const outcome = x => ({won:x?.client_won===true,paise:x?.client_won?Math.round(Number(x.revenue_inr||0)*100):0});
 const isAudit = lead => lead.channel==="website" &&
   lead.workflow?.split("\n",1)[0]==="Automation audit | Consultation request";
 function flatten(data) {
@@ -22,11 +24,11 @@ function flatten(data) {
   const leads = data.enquiries.map(x=>{
     const follow=map.get(x.id);
     const campaign=[x.utm_source,x.utm_medium,x.utm_campaign].filter(Boolean).join(" / ");
-    return {...x,stage:follow?.stage||"new",appointment:follow?.appointment,version:follow?.updated_at||null,
+    return {...x,...outcome(follow),stage:follow?.stage||"new",appointment:follow?.appointment,version:follow?.updated_at||null,
       channel:"website",campaign:campaign||"Website · untagged"};
   });
   for(const x of data.tracking) if(x.channel!=="website"){
-    leads.push({...x,received_at:x.created_at,business:x.label,campaign:labels[x.channel]+" · manual",version:x.updated_at});
+    leads.push({...x,...outcome(x),received_at:x.created_at,business:x.label,campaign:labels[x.channel]+" · manual",version:x.updated_at});
   }
   return leads.sort((a,b)=>Date.parse(b.received_at)-Date.parse(a.received_at));
 }
@@ -36,8 +38,9 @@ function summary(list, range, now) {
   const valid=all.filter(x=>x.stage!=="test");
   const groups=new Map();
   for (const lead of valid) {
-    const g=groups.get(lead.campaign)||[0,0];
+    const g=groups.get(lead.campaign)||[0,0,0,0];
     g[0]++; if(isBooked(lead)) g[1]++;
+    if(lead.won){g[2]++;g[3]+=lead.paise;}
     groups.set(lead.campaign,g);
   }
   return {from,all,valid,groups,booked:valid.filter(isBooked).length};
@@ -76,17 +79,22 @@ function row(parent,values){
 function draw(){
   const {from,all,valid,groups,booked}=summary(records,Number(byId("range").value),Date.now());
   const metrics=byId("metrics");metrics.replaceChildren();
-  for(const [title,total] of [["Enquiries",valid.length],["New",valid.filter(x=>x.stage==="new").length],
+  const tally=k=>counts.filter(c=>c.day>=from&&c.event===k).reduce((n,c)=>n+Number(c.total),0);
+  const audits=valid.filter(isAudit);
+  for(const [title,total] of [["Landings",tally("landing")],["Audits started",tally("audit_start")],
+      ["Reports viewed",tally("audit_complete")],["Audit requests",audits.length],
+      ["Audit requests booked",audits.filter(isBooked).length],["All enquiries",valid.length],["New",valid.filter(x=>x.stage==="new").length],
+      ["Clients won",valid.filter(x=>x.won).length],["Collected",rupees(valid.reduce((n,x)=>n+x.paise,0))],
       ["Consultations booked",booked],["Conversion",pct(booked,valid.length)]]){
-    const card=node("article");card.append(node("small",title),node("strong",total));metrics.append(card);
+    const card=node("article");card.append(node("small",title),node("strong",total,title==="Collected"?"amount":""));metrics.append(card);
   }
   const activity=byId("activity");activity.replaceChildren();
-  for(const [code,title] of [["gbp","Google Business Profile"],["google","Other Google traffic"],["other","Other / direct"]]){
+  for(const [code,title] of [["gbp","Google Business Profile"],["google","Other Google traffic"],["google_ads","Google Ads tags"],["meta","Facebook / Instagram"],["linkedin","LinkedIn"],["other","Other / direct"]]){
     const bucket=counts.filter(c=>c.day>=from && c.channel===code);
-    row(activity,[title,...["landing","call","whatsapp"].map(k=>bucket.filter(x=>x.event===k).reduce((n,x)=>n+Number(x.total),0))]);
+    row(activity,[title,...["landing","audit_start","audit_complete","consultation_click","email","call","whatsapp"].map(k=>bucket.filter(x=>x.event===k).reduce((n,x)=>n+Number(x.total),0))]);
   }
   const table=byId("campaigns");table.replaceChildren();
-  for(const [source,[n,b]] of groups)row(table,[source,n,b,pct(b,n)]);
+  for(const [source,[n,b,w,r]] of groups)row(table,[source,n,b,pct(b,n),w,rupees(r)]);
   if(!groups.size)row(table,["No enquiries",0,0,"—"]);
   const q=byId("search").value.toLowerCase().trim(), stage=byId("stage").value;
   const type=byId("type-filter").value;
@@ -100,6 +108,7 @@ function draw(){
     head.append(node("b",rec.business),node("span",stages[rec.stage],"pill "+rec.stage),btn);
     if(isAudit(rec))head.insertBefore(node("span","Automation audit","pill"),btn);
     item.append(head,node("p",date(rec.received_at)+" · "+rec.campaign,"muted"));
+    if(rec.won)item.append(node("p","Client won · "+rupees(rec.paise)+" collected","pill booked"));
     if(isBooked(rec))item.append(node("strong","Consultation · "+date(rec.appointment)));
     if(rec.channel==="website"){
       const details=node("details");
@@ -122,7 +131,13 @@ async function refresh(){
     byId("status").textContent="";
   }catch(e){if(round===serial)byId("status").textContent="Refresh failed. Check your connection and try again.";}
 }
+function toggleOutcome(){
+  const valid=Boolean(current)&&!["new","test","cancelled"].includes(byId("newStage").value);
+  byId("outcome").hidden=!valid;
+  byId("amount").disabled=byId("amountLabel").hidden=!valid||!byId("won").checked;
+}
 function toggleTime(){
+  toggleOutcome();
   const needed=Boolean(current)&&byId("newStage").value==="booked";
   byId("slot").required=needed;byId("slot").disabled=byId("when").hidden=!needed;
 }
@@ -132,6 +147,8 @@ function editRecord(rec){
   byId("label").required=!rec;
   byId("editTitle").textContent=rec?rec.business:"New phone or WhatsApp enquiry";
   byId("newStage").value=rec?.stage||"new";
+  byId("won").checked=!!rec?.won;
+  byId("amount").value=(rec?.paise||0)/100;
   byId("slot").value=rec?.appointment?stamp(rec.appointment):"";
   byId("editError").textContent="";toggleTime();byId("editor").showModal();
 }
@@ -142,6 +159,11 @@ async function submitEdit(event){
   const body=current?{action:"update",id:current.id,version:current.version,stage,
     appointment:stage==="booked"?byId("slot").value+":00+05:30":null}
     :{action:"manual",id:manualId,channel:byId("channel").value,label:byId("label").value.trim()};
+  if(current){
+    body.won=!byId("outcome").hidden&&byId("won").checked;
+    if(current.won&&!body.won&&!window.confirm("Remove this sale and its recorded amount from reports?"))return;
+    body.paise=body.won?Math.round(Number(byId("amount").value)*100):0;
+  }
   byId("save").disabled=true;
   try{await request(body);byId("editor").close();await refresh();}
   catch(e){byId("editError").textContent=e.message;}
@@ -164,6 +186,7 @@ function init(){
   byId("refresh").onclick=refresh;
   byId("add").onclick=()=>editRecord(null);
   byId("cancel").onclick=()=>byId("editor").close();
+  byId("won").onchange=toggleOutcome;
   byId("newStage").onchange=toggleTime;
   byId("edit").onsubmit=submitEdit;
   for(const field of ["range","stage","search","type-filter"])byId(field).oninput=draw;
