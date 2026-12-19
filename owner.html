@@ -44,6 +44,11 @@
       <p class="muted">Mark leads Contacted after replying. New leads still marked New after two hours trigger one owner email. The daily summary arrives at 9 am IST. Mark unwanted entries Test / spam and close requests if consent is withdrawn.</p>
       <div class="toolbar filters">
         <label>Search <input type="search" id="search" placeholder="Business, name, email or reference"></label>
+        <label>Enquiry type <select id="type-filter">
+          <option value="">All enquiries</option>
+          <option value="audit">Automation audit</option>
+          <option value="other">Other enquiries</option>
+        </select></label>
         <label>Status <select id="stage"><option value="">All except tests</option></select></label>
       </div>
       <div id="rows"></div>

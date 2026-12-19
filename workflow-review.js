@@ -16,7 +16,8 @@
   const query = new URLSearchParams(location.search);
   const serviceKey = query.get("service");
   const example = query.get("example");
-  const topic = Object.hasOwn(topics, serviceKey) ? topics[serviceKey]
+  const topic = !document.getElementById("review-title") ? ""
+    : Object.hasOwn(topics, serviceKey) ? topics[serviceKey]
     : Object.hasOwn(examples, example) ? examples[example] : "";
   const brief = form.elements.namedItem("workflow");
   if (topic) {
