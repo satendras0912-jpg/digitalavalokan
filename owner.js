@@ -15,6 +15,8 @@ const stamp = time => new Date(new Date(time).getTime()+19800000).toISOString().
 const date = time => stamp(time).replace("T"," ")+" IST";
 const pct = (x,y) => y ? (100*x/y).toFixed(1)+"%" : "—";
 const isBooked = lead => lead.stage==="booked" && Boolean(lead.appointment);
+const isAudit = lead => lead.channel==="website" &&
+  lead.workflow?.split("\n",1)[0]==="Automation audit | Consultation request";
 function flatten(data) {
   const map = new Map(data.tracking.map(x=>[x.id,x]));
   const leads = data.enquiries.map(x=>{
@@ -46,6 +48,7 @@ function logout(message=""){
   byId("editor").close();
   byId("edit").reset();
   byId("search").value="";
+  byId("type-filter").value="";
   for(const field of ["rows","campaigns","activity","metrics","sync","editTitle","editError"])byId(field).replaceChildren();
   byId("logout").hidden=byId("dashboard").hidden=true;
   byId("gate").hidden=false;
@@ -86,13 +89,16 @@ function draw(){
   for(const [source,[n,b]] of groups)row(table,[source,n,b,pct(b,n)]);
   if(!groups.size)row(table,["No enquiries",0,0,"—"]);
   const q=byId("search").value.toLowerCase().trim(), stage=byId("stage").value;
+  const type=byId("type-filter").value;
   const rows=byId("rows");rows.replaceChildren();
   for(const rec of all){
     if(stage?rec.stage!==stage:rec.stage==="test")continue;
+    if(type && (type==="audit")!==isAudit(rec))continue;
     if(![rec.name,rec.business,rec.email,rec.campaign,rec.id].join(" ").toLowerCase().includes(q))continue;
     const item=node("article"),head=node("div",undefined,"toolbar");
     const btn=node("button","Update","light");btn.onclick=()=>editRecord(rec);
     head.append(node("b",rec.business),node("span",stages[rec.stage],"pill "+rec.stage),btn);
+    if(isAudit(rec))head.insertBefore(node("span","Automation audit","pill"),btn);
     item.append(head,node("p",date(rec.received_at)+" · "+rec.campaign,"muted"));
     if(isBooked(rec))item.append(node("strong","Consultation · "+date(rec.appointment)));
     if(rec.channel==="website"){
@@ -160,7 +166,7 @@ function init(){
   byId("cancel").onclick=()=>byId("editor").close();
   byId("newStage").onchange=toggleTime;
   byId("edit").onsubmit=submitEdit;
-  for(const field of ["range","stage","search"])byId(field).oninput=draw;
+  for(const field of ["range","stage","search","type-filter"])byId(field).oninput=draw;
   window.addEventListener("pagehide",()=>logout());
   const script=node("script");
   script.src="https://accounts.google.com/gsi/client";

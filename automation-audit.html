@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Free AI Business Automation Audit | Digital Avalokan</title>
+    <meta name="description" content="Check how your team handles leads, calculate an automation readiness score and explore potential time savings. Get a free report without signing up." />
+    <link rel="canonical" href="https://digitalavalokan.com/automation-audit" />
+    <meta property="og:title" content="Free AI Business Automation Audit | Digital Avalokan" />
+    <meta property="og:description" content="Check how your team handles leads, calculate an automation readiness score and explore potential time savings. Get a free report without signing up." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://digitalavalokan.com/automation-audit" />
+    <meta property="og:image" content="https://digitalavalokan.com/logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/automation-audit.css" />
+    <script defer src="/analytics.js"></script>
+    <script defer src="/audit-model.js"></script>
+    <script defer src="/automation-audit.js"></script>
+    <script defer src="/workflow-review.js"></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Free AI Business Automation Audit",
+  "url": "https://digitalavalokan.com/automation-audit",
+  "description": "Check how your team handles leads, calculate an automation readiness score and explore potential time savings. Get a free report without signing up.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "en-IN",
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://digitalavalokan.com/#agency",
+    "name": "Digital Avalokan AI"
+  }
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast">
+      <div class="wrap navrow">
+        <a class="brand" href="/" aria-label="Digital Avalokan home"
+          ><img
+            src="/assets/wordmark.webp"
+            alt="Digital Avalokan AI"
+            width="360"
+            height="92"
+            style="height: auto"
+        /></a>
+        <nav aria-label="Main">
+          <a href="/services">Services</a
+          ><a href="/portfolio" data-event="portfolio_open">Portfolio</a
+          ><a href="/salessetu">SalesSetu</a><a href="/blog">Blog</a
+          ><a href="/about">About</a
+          ><a href="/contact" class="contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="audit">
+      <div class="wrap">
+        <section id="assessment" class="audit-grid">
+          <div class="audit-intro">
+            <p class="kicker">Free self-assessment</p>
+            <h1>AI business <em>automation audit.</em></h1>
+            <p>Find where enquiries can slip through and choose one task to automate first.</p>
+            <ol id="progress" aria-label="Audit progress">
+              <li aria-current="step">Business</li>
+              <li>Follow-up</li>
+              <li>Workload</li>
+            </ol>
+            <p class="privacy-note">See your score without sharing contact details. Your answers stay on this page unless you choose to send them.</p>
+          </div>
+          <noscript><p>This audit needs JavaScript to calculate your score. You can also <a class="textlink" href="/contact">request a workflow review</a>.</p></noscript>
+          <form class="paper" id="questions" hidden autocomplete="off">
+            <p class="kicker" id="counter">Step 1 of 3</p>
+            <fieldset data-step>
+              <legend tabindex="-1">Tell us about your team</legend>
+              <label class="field">Business category
+                <select name="sector" required><option value="">Choose a category</option></select>
+              </label>
+              <div class="audit-pair">
+                <label class="field">Monthly enquiries
+                  <input type="number" name="volume" min="0" max="1000000" required inputmode="numeric" placeholder="e.g. 120" />
+                </label>
+                <label class="field">People handling enquiries
+                  <input type="number" name="people" min="1" max="100000" required inputmode="numeric" placeholder="e.g. 3" />
+                </label>
+              </div>
+              <label class="field">Main tool for managing enquiries
+                <select name="tool" required><option value="">Choose your current setup</option></select>
+              </label>
+            </fieldset>
+            <fieldset data-step hidden disabled id="follow">
+              <legend tabindex="-1">How do you handle enquiries?</legend>
+              <p>Choose the closest match for a typical working day.</p>
+            </fieldset>
+            <fieldset data-step hidden disabled>
+              <legend tabindex="-1">Estimate the routine work</legend>
+              <p>Include copying details, updating records and setting reminders. Leave out customer conversations.</p>
+              <label class="field">Manual minutes per enquiry
+                <input type="number" name="minutes" required inputmode="numeric" min="0" max="480" placeholder="e.g. 10" />
+              </label>
+              <div class="scenario">
+                <label for="share">What share could you automate?</label>
+                <output for="share" id="percentage">30%</output>
+                <input type="range" id="share" name="share" min="0" max="100" step="5" value="30" />
+                <p>Adjust this assumption to try a scenario. It does not change your score.</p>
+                <p id="estimate" aria-live="polite"></p>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <button type="button" class="button secondary" id="back" hidden>Back</button>
+              <button type="submit" id="next" class="button">Continue →</button>
+            </div>
+          </form>
+        </section>
+        <section id="report" hidden aria-label="Audit results">
+          <div class="report-top">
+            <div class="meter" id="meter"><strong id="score"></strong><span>out of 100</span></div>
+            <div>
+              <p class="kicker">Automation readiness score</p>
+              <h2 tabindex="-1" id="rating"></h2>
+              <p id="context"></p>
+              <p>Based on your answers about your current process. This score does not predict sales.</p>
+            </div>
+          </div>
+          <div class="report-tools">
+            <a class="button" id="request-link" href="#consultation" data-event="audit_consultation_click">Request a consultation</a>
+            <button type="button" id="edit-answers">Edit answers</button>
+            <button type="button" id="print">Print or save PDF</button>
+            <button type="button" id="restart">Start over</button>
+          </div>
+          <div class="report-grid">
+            <article class="paper">
+              <h3>Where enquiries could slip through</h3>
+              <ul id="risks"></ul>
+              <div id="breakdown"></div>
+              <details>
+                <summary>How we calculate your score</summary>
+                <p>Capture, ownership, response and follow-up each earn 0, 12.5 or 25 points in the order shown in the questionnaire. We round the total to a whole number. Sector, team size, tools and workload do not affect the score.</p>
+              </details>
+            </article>
+            <article class="paper">
+              <h3>Time you could free up</h3>
+              <p id="saving"></p>
+              <p id="math"></p>
+              <p>Team total per month. Actual savings depend on what you can automate and the time needed to check the work.</p>
+              <button type="button" id="adjust">Adjust workload</button>
+            </article>
+            <article class="paper">
+              <p class="kicker">First priority</p>
+              <h3 id="priority"></h3>
+              <p id="action"></p><p id="team"></p><p id="measure"></p>
+            </article>
+            <article class="paper">
+              <p class="kicker">A pilot for your business</p>
+              <h3>Where AI can help</h3>
+              <p id="sector-tip"></p><p id="tool-tip"></p>
+              <p>Try the workflow with sample enquiries first. Compare one week of results with your current process.</p>
+            </article>
+          </div>
+          <section class="paper" id="consultation" aria-labelledby="consult-title">
+            <div>
+              <p class="kicker">Optional next step</p>
+              <h2 id="consult-title">Discuss your audit</h2>
+              <p>Request a consultation by email. We’ll agree on a time with you before booking.</p>
+              <details><summary>Preview the optional audit summary</summary><p id="preview"></p></details>
+              <p><a class="textlink" href="/privacy-policy">How we use your details</a></p>
+            </div>
+            <form id="workflow-review" method="post" action="https://fgtxbwvpghpkurpabvor.supabase.co/functions/v1/workflow-review">
+              <fieldset id="contact-fields">
+                <legend class="kicker">Your contact details</legend>
+                <div class="audit-pair">
+                  <label class="field">Your name<input name="name" required maxlength="100" autocomplete="name" /></label>
+                  <label class="field">Business name<input name="business" required maxlength="160" autocomplete="organization" /></label>
+                </div>
+                <label class="field">Email address<input type="email" name="email" required maxlength="254" autocomplete="email" /></label>
+                <label class="field">Preferred date and time in IST (optional)
+                  <input type="datetime-local" id="preferred" max="2099-12-31T17:59" aria-describedby="hours" />
+                </label>
+                <p id="hours">Choose a time from 9 am to 5:59 pm IST, Monday to Saturday. We’ll confirm by email.</p>
+                <label class="field">Anything to add? (optional)<textarea id="comments" rows="2" maxlength="650" placeholder="Leave out private customer details."></textarea></label>
+                <label class="tick"><input type="checkbox" id="include-report" />Share my audit summary with the agency.</label>
+                <label class="tick"><input type="checkbox" name="consent" value="yes" required />I agree to be contacted about this request, including an email acknowledgement and a reminder for an agreed consultation.</label>
+                <input type="hidden" name="workflow" />
+                <input type="hidden" name="consent_version" value="workflow-review-v2" />
+                <input type="text" name="website_confirm" hidden tabindex="-1" autocomplete="off" />
+                <button class="button" type="submit">Send consultation request</button>
+              </fieldset>
+              <p id="enquiry-status" role="status" tabindex="-1"></p>
+            </form>
+          </section>
+        </section>
+        <section id="audit-info">
+          <h2>What does this check?</h2>
+          <p>Use this rule-based assessment to review enquiry handling, estimate routine work and plan an AI pilot. It uses the answers you enter here. It does not connect to your CRM or inspect customer conversations.</p>
+          <a class="textlink" href="/services/business-ai-automation">Explore custom AI automation</a>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap footrow">
+        <a class="brand" href="/" aria-label="Digital Avalokan home"
+          ><img
+            src="/assets/wordmark.webp"
+            alt="Digital Avalokan AI"
+            width="360"
+            height="92"
+            style="height: auto"
+        /></a>
+        <nav class="footerlinks" aria-label="Footer">
+          <a class="textlink" href="/services">Services</a>
+          <a href="/vision">Vision</a><a href="/products">Products</a
+          ><a href="/blog">Blog</a
+          ><a href="https://www.linkedin.com/in/satendrasingh27/"
+            >Founder on LinkedIn</a
+          ><a href="mailto:contact@digitalavalokan.com">Email us</a>
+          <a
+            href="https://g.page/r/CbOxO04LczOfEBM/review"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-event="google_review_click"
+            >Review us on Google</a
+          >
+          <a class="textlink" href="/privacy-policy">Privacy</a
+          ><a class="textlink" href="/terms">Terms</a
+          ><a class="textlink" href="/cookie-policy">Cookies</a
+          ><a class="textlink" href="/cancellation-refund"
+            >Cancellation &amp; refunds</a
+          >
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
