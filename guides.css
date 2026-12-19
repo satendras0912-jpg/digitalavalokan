@@ -1,0 +1,25 @@
+.compare {
+  margin: 1.6rem 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.compare table {
+  border-collapse: collapse;
+  width: 100%;
+  line-height: 1.45;
+  font-size: clamp(.88rem, 2vw, 1rem);
+  table-layout: fixed;
+}
+.compare td, .compare th {
+  padding: clamp(6px, 1.6vw, 15px);
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.compare th { background: var(--navy); color: white; }
+.compare tr:nth-child(odd) td { background: #f6f4ff; }
+.compare td:first-child { font-weight: 650; }
+.story li { margin-bottom: .6em; }
+.story .kicker { font-size: .82rem; }
+.subhero h1 { overflow-wrap: anywhere; }
