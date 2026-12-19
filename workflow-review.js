@@ -8,8 +8,16 @@
     "google-ads": "Google Ads management",
     "business-ai-automation": "Custom AI automation",
   };
-  const serviceKey = new URLSearchParams(location.search).get("service");
-  const topic = Object.hasOwn(topics, serviceKey) ? topics[serviceKey] : "";
+  const examples = {
+    "salessetu": "Lead workflow",
+    "kavyarpit-realty": "Property website",
+    "avalokan-books": "Digital storefront",
+  };
+  const query = new URLSearchParams(location.search);
+  const serviceKey = query.get("service");
+  const example = query.get("example");
+  const topic = Object.hasOwn(topics, serviceKey) ? topics[serviceKey]
+    : Object.hasOwn(examples, example) ? examples[example] : "";
   const brief = form.elements.namedItem("workflow");
   if (topic) {
     document.getElementById("review-title").textContent = topic + " enquiry";

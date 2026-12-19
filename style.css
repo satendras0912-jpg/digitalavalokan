@@ -684,3 +684,22 @@ details p {
     font-size: .94rem;
   }
 }
+
+@media (max-width: 540px) {
+  .navrow nav:has(a[href="/portfolio"]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    column-gap: 6px;
+  }
+  .navrow nav:has(a[href="/portfolio"]) a {
+    text-align: center;
+    padding: 10px 0;
+    font-size: .9rem;
+  }
+  .navrow:has(a[href="/portfolio"]) {
+    gap: 4px;
+    padding-bottom: 7px;
+    align-items: center;
+  }
+}
