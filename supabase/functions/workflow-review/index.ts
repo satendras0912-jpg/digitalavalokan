@@ -1,3 +1,4 @@
+import { recordLead } from "../_shared/measurement.ts";
 const SITE_ORIGINS = new Set(["https://digitalavalokan.com", "https://www.digitalavalokan.com"]);
 const MAX_BYTES = 32 * 1024;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -62,7 +63,13 @@ Deno.serve(async (request: Request) => {
     });
     if (response.ok) {
       const result = await response.json();
-      if (result === "received") return reply(200, {reference: id});
+      if (result === "received") {
+        if(field("event_key")&&SITE_ORIGINS.has(origin)){
+          EdgeRuntime.waitUntil(recordLead(id,field,request.headers.get("user-agent")||"")
+            .catch(()=>console.warn("Agency enquiry measurement failed")));
+        }
+        return reply(200, {reference: id});
+      }
       if (result === "limited") return reply(429, {error: "Please wait before sending another request, or email the agency directly."});
       if (result === "conflict") return reply(409, {error: "Refresh the page to start a new request."});
     }

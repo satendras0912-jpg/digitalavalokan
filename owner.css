@@ -46,3 +46,9 @@ dialog::backdrop{background:#11133399}
 dialog label,dialog .toolbar{margin-top:18px}
 dialog .toolbar{justify-content:flex-end}
 @media(max-width:700px){.cards{grid-template-columns:1fr 1fr;gap:8px}.cards article{padding:14px}header span{display:none}.filters label{width:100%}header img{width:150px;height:auto}.toolbar{gap:10px}}
+#metrics article{min-width:0;overflow-wrap:anywhere}
+#metrics .amount{font-size:clamp(1.15rem,2.3vw,1.75rem);letter-spacing:-.03em}
+#outcome{margin-top:18px;border-top:1px solid var(--border)}
+#outcome label:first-child{display:flex;align-items:center;gap:8px}
+#outcome input[type=checkbox]{width:18px;height:18px}
+#editor{max-height:90dvh;overflow:auto}

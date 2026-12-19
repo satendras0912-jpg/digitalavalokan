@@ -93,12 +93,25 @@
     focus(el("rating"));
     window.scrollTo(0,0);
   }
+  let begun=false, completed=false;
+  function begin(){
+    if(!begun){
+      begun=true;
+      document.dispatchEvent(new Event("agency:audit-start"));
+    }
+  }
+  quiz.addEventListener("input",begin);
   quiz.addEventListener("submit",event=>{
     event.preventDefault();
+    begin();
     if(current<2) showStep(current+1);
     else {
       result=model();
       render(result);
+      if(!completed){
+        completed=true;
+        document.dispatchEvent(new Event("agency:audit-complete"));
+      }
     }
   });
   steps[2].addEventListener("input",estimate);
@@ -110,6 +123,7 @@
   el("restart").onclick=()=>{
     if(inFlight())return;
     quiz.reset();
+    begun=completed=false;
     request.reset();
     submitted=false;
     result=null;
