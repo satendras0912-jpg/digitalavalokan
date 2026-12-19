@@ -13,16 +13,32 @@
     "kavyarpit-realty": "Property website",
     "avalokan-books": "Digital storefront",
   };
+  const industries = {
+    "real-estate": ["Real estate", "For example, we need to connect property enquiries with confirmed site visits."],
+    "interior-designers": ["Interior design", "For example, we need project briefs for kitchen and wardrobe design calls."],
+    "coaching-institutes": ["Coaching institute", "For example, route course enquiries to the right batch and follow up on demo attendance."],
+    "clinics": ["Clinic marketing", "Describe the front desk process only. Please leave out patient and medical details."],
+    "local-businesses": ["Local business", "For example, route WhatsApp requests to our available staff for booking confirmation."]
+  };
   const query = new URLSearchParams(location.search);
+  const industry = query.get("industry");
   const serviceKey = query.get("service");
   const example = query.get("example");
   const topic = !document.getElementById("review-title") ? ""
     : Object.hasOwn(topics, serviceKey) ? topics[serviceKey]
-    : Object.hasOwn(examples, example) ? examples[example] : "";
+    : Object.hasOwn(examples, example) ? examples[example]
+    : Object.hasOwn(industries, industry) ? industries[industry][0] : "";
   const brief = form.elements.namedItem("workflow");
   if (topic) {
     document.getElementById("review-title").textContent = topic + " enquiry";
     brief.maxLength = 2000 - topic.length - 3;
+    if (Object.hasOwn(industries, industry) && topic === industries[industry][0]) {
+      brief.placeholder = industries[industry][1];
+      if (industry === "clinics") {
+        document.getElementById("review-title").nextElementSibling.textContent =
+          "For clinic teams only. Do not submit patient details or medical questions. All fields are required unless marked optional.";
+      }
+    }
   }
   let requestId, fingerprint, eventKey, withdrawalKey;
   form.addEventListener("submit", async (event) => {

@@ -7,6 +7,7 @@ const auditModel = (() => {
     retail: ["Retail & e-commerce", "Classify messages as product, delivery or returns questions. Draft a response from your catalogue for a team member to approve."],
     education: ["Education & training", "Group enquiries by course and preferred batch. Draft the relevant course information for a counsellor to check."],
     services: ["Professional services", "Summarise the requested service and deadline. Draft a short discovery agenda for the consultant who will call."],
+    clinic: ["Clinics", "Group administrative requests by preferred callback time. Have reception confirm a slot. Keep patient details and medical questions outside marketing tools."],
     local: ["Local services", "Extract the requested service, area and preferred time. Let a team member confirm availability before promising a slot."],
     other: ["Other business", "Group enquiries by intent and draft a short summary. Have a team member verify the next action before contacting anyone."]
   };
