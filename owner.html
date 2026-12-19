@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com https://fgtxbwvpghpkurpabvor.supabase.co; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Agency consultations | Digital Avalokan AI</title>
+  <link rel="stylesheet" href="/owner.css">
+  <script defer src="/owner.js"></script>
+</head>
+<body>
+<header><div class="wrap toolbar"><a href="/"><img src="/assets/wordmark.webp" width="180" height="46" alt="Digital Avalokan AI"></a><span>Owner access</span><button id="logout" hidden>Sign out</button></div></header>
+<main class="wrap">
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="gate">
+    <div class="eyebrow">Agency workspace</div>
+    <h1>Enquiries &amp; consultations</h1>
+    <p>Use the authorised Google account to see your agency enquiries and manage bookings.</p>
+    <div id="google"></div>
+    <small>Private access · Agency only</small>
+  </section>
+  <section hidden id="dashboard">
+    <div class="toolbar"><h1>Agency overview</h1>
+      <label>Enquiries received <select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All dates</option></select></label>
+      <button id="refresh">Refresh</button>
+    </div>
+    <p class="muted" id="sync"></p>
+    <div class="cards" id="metrics"></div>
+    <p class="muted">Conversion = booked consultations ÷ enquiries received in the selected period. A reschedule counts once. Cancelled bookings and tests do not count as bookings.</p>
+    <section class="panel">
+      <h2>Website activity</h2>
+      <div class="scroll"><table><thead><tr><th>Source</th><th>Landings</th><th>Call clicks</th><th>WhatsApp clicks</th></tr></thead><tbody id="activity"></tbody></table></div>
+      <p class="muted">Consent-based counts from rollout on 19 Dec 2026. Clicks indicate intent only. No call or message is confirmed here. Landings count visits to an entry page and may include repeats.</p>
+    </section>
+    <section class="panel">
+      <h2>Enquiries by campaign</h2>
+      <div class="scroll"><table><thead><tr><th>Source / campaign</th><th>Enquiries</th><th>Booked</th><th>Conversion</th></tr></thead><tbody id="campaigns"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <div class="toolbar"><h2>Enquiry register</h2><button id="add">+ Phone or WhatsApp</button></div>
+      <p class="muted">Add a contact only after an actual conversation. If a website lead called back, update that existing row instead.</p>
+      <div class="toolbar filters">
+        <label>Search <input type="search" id="search" placeholder="Business, name or email"></label>
+        <label>Status <select id="stage"><option value="">All except tests</option></select></label>
+      </div>
+      <div id="rows"></div>
+    </section>
+  </section>
+  <dialog id="editor">
+    <form id="edit">
+      <h2 id="editTitle">Update enquiry</h2>
+      <div id="manual">
+        <label>Channel<select id="channel"><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option></select></label>
+        <label>Business or contact reference<input type="text" id="label" maxlength="100" autocomplete="off"></label>
+      </div>
+      <div id="existing">
+        <label>Current status<select id="newStage"></select></label>
+        <label id="when">Consultation date and time (IST)<input type="datetime-local" id="slot" min="2020-01-01T00:00" max="2099-12-31T23:59"></label>
+        <p class="muted">Record an agreed appointment here. This does not send the customer a message or calendar invitation.</p>
+      </div>
+      <p role="alert" id="editError"></p>
+      <div class="toolbar"><button type="button" id="cancel" class="light">Cancel</button><button id="save" type="submit">Save</button></div>
+    </form>
+  </dialog>
+  <noscript>Enable JavaScript to use the private dashboard.</noscript>
+</main>
+</body>
+</html>

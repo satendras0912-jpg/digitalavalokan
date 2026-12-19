@@ -1,0 +1,114 @@
+// The browser presents a Google ID token, not a Supabase user token.
+// Only the bounded, unauthenticated counter is available without owner verification.
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@6.1.0";
+const client = "1071616217585-kvuqnvu10o3a1f5eqnn64k1blh60rv6l.apps.googleusercontent.com";
+
+const origins = new Set(["https://digitalavalokan.com","https://www.digitalavalokan.com"]);
+const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function db(resource:string, opts:RequestInit = {}) {
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const result = await fetch(Deno.env.get("SUPABASE_URL")+"/rest/v1/"+resource,{
+    ...opts, headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",...opts.headers}
+  });
+  if(!result.ok) throw new Error("Storage unavailable");
+  const data = await result.text();
+  return data ? JSON.parse(data) : null;
+}
+
+async function pageAll(resource:string) {
+  const rows:Record<string,unknown>[] = [];
+  for(let offset=0; ;offset+=500) {
+    const part = await db(resource+"&limit=500&offset="+offset);
+    rows.push(...part);
+    if(part.length<500) return rows;
+  }
+}
+
+async function read(req:Request) {
+  const reader=req.body?.getReader();
+  if(!reader) throw Error();
+  let size=0, text="";
+  const decoder=new TextDecoder();
+  while(true){
+    const {value,done}=await reader.read();
+    if(done) break;
+    size+=value.length;
+    if(size>2048){await reader.cancel();throw Error();}
+    text+=decoder.decode(value,{stream:true});
+  }
+  return JSON.parse(text+decoder.decode());
+}
+
+Deno.serve(async(req:Request)=>{
+  const origin=req.headers.get("origin")||"";
+  if(!origins.has(origin)) return new Response(null,{status:403});
+  const headers={"Access-Control-Allow-Origin":origin,"Vary":"Origin","Cache-Control":"no-store",
+    "Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, content-type",
+    "Access-Control-Max-Age":"600","X-Content-Type-Options":"nosniff"};
+  const reply=(data:unknown,status=200)=>Response.json(data,{headers,status});
+  if(req.method==="OPTIONS") return new Response(null,{status:204,headers});
+  if(req.method!=="POST") return reply({},405);
+  if(!req.headers.get("content-type")?.startsWith("application/json"))return reply({},415);
+  let body;
+  try {body=await read(req);} catch {return reply({},400);}
+  if(!body || typeof body!=="object") return reply({},400);
+  if(body.action==="count"){
+    if(!["gbp","google","other"].includes(body.channel)||!["call","whatsapp","landing"].includes(body.event))return reply({},400);
+    try {
+      await db("rpc/agency_count_event",{method:"POST",body:JSON.stringify({p_channel:body.channel,p_event:body.event})});
+      return reply({ok:true});
+    }catch{return reply({},503);}
+  }
+  const bearer=req.headers.get("authorization")||"";
+  if(!bearer.startsWith("Bearer ")||bearer.length>6000)return reply({},401);
+  try {
+    const {payload}=await jwtVerify(bearer.slice(7),keys,{
+      audience:client,issuer:["https://accounts.google.com","accounts.google.com"],
+      algorithms:["RS256"],requiredClaims:["sub","exp","iat","email","email_verified"],maxTokenAge:"1h"
+    });
+    if(payload.email_verified!==true||typeof payload.email!=="string"||(payload.azp&&payload.azp!==client))return reply({},403);
+    const allowed=await db("agency_owner_access?select=mailbox&limit=1");
+    if(allowed.length!==1||payload.email!==allowed[0].mailbox)return reply({},403);
+  }catch{return reply({},401);}
+  try {
+    if(body.action==="list"){
+      const [enquiries,tracking,counts]=await Promise.all([
+        pageAll("workflow_review_enquiries?lead_type=eq.agency_workflow_review&select=id,received_at,name,business,email,workflow,utm_source,utm_medium,utm_campaign&order=received_at.desc,id"),
+        pageAll("agency_followups?select=*&order=id"),
+        pageAll("agency_click_totals?select=*&order=day.desc,channel,event")
+      ]);
+      return reply({enquiries,tracking,counts});
+    }
+    if(body.action==="manual"){
+      if(!["phone","whatsapp"].includes(body.channel)||typeof body.label!=="string"||
+        !body.label.trim()||body.label.length>100||!uuid.test(body.id))return reply({},422);
+      await db("agency_followups",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},
+        body:JSON.stringify({id:body.id,channel:body.channel,label:body.label.trim(),stage:"new"})});
+      return reply({ok:true});
+    }
+    if(body.action==="update"){
+      if(!uuid.test(body.id)||!["new","contacted","booked","cancelled","closed","test"].includes(body.stage))return reply({},422);
+      const patch={stage:body.stage,appointment:null as string|null,updated_at:new Date().toISOString()};
+      if(body.stage==="booked"){
+        if(typeof body.appointment!=="string"||!/^20\d\d-\d\d-\d\dT\d\d:\d\d:00\+05:30$/.test(body.appointment)||!Number.isFinite(Date.parse(body.appointment)))return reply({},422);
+        patch.appointment=body.appointment;
+      }
+      if(body.version===null){
+        const existing=await db("workflow_review_enquiries?select=id&lead_type=eq.agency_workflow_review&id=eq."+body.id);
+        if(existing.length!==1)return reply({},404);
+        const added=await db("agency_followups",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},
+          body:JSON.stringify({id:body.id,enquiry_id:body.id,channel:"website",...patch})});
+        if(!added?.length)return reply({},409);
+      }else{
+        if(typeof body.version!=="string"||!Number.isFinite(Date.parse(body.version)))return reply({},422);
+        const changed=await db("agency_followups?id=eq."+body.id+"&updated_at=eq."+encodeURIComponent(body.version),
+          {method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(patch)});
+        if(!changed?.length)return reply({},409);
+      }
+      return reply({ok:true});
+    }
+    return reply({},400);
+  }catch{return reply({},503);}
+});
