@@ -668,23 +668,91 @@ details p {
   color: #e3e1f5;
   font-weight: 400;
 }
+
+.quick-contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 12px;
+}
+.quick-contact a {
+  color: #4631aa;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.service-tile .guide-link {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 540px) {
+  .navrow nav {
+    gap: 0 14px;
+  }
+  .navrow nav a {
+    padding: 10px 0;
+  }
+  .hero, .subhero {
+    padding: 32px 0;
+  }
+  h1, .subhero h1 {
+    font-size: clamp(2.15rem, 10vw, 3rem);
+    overflow-wrap: anywhere;
+  }
+  .hero .actions, .subhero .actions {
+    margin-top: 20px;
+  }
+  .quick-contact {
+    gap: 0 14px;
+    font-size: .94rem;
+  }
+}
     </style>
     <script defer src="/analytics.js"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
+        "@type": "LocalBusiness",
         "@id": "https://digitalavalokan.com/#agency",
         "name": "Digital Avalokan AI",
         "alternateName": "Digital Avalokan",
         "url": "https://digitalavalokan.com/",
         "logo": "https://digitalavalokan.com/assets/wordmark.webp",
         "areaServed": [
-          "Noida",
+          "Khair",
+          "Aligarh",
           "Greater Noida",
+          "Noida",
           "Delhi NCR",
           "India"
-        ]
+        ],
+        "telephone": "+918191065174",
+        "email": "contact@digitalavalokan.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Somna Bye Pass Road, near Maharaja Enclave Gate",
+          "addressLocality": "Khair",
+          "addressRegion": "Uttar Pradesh",
+          "postalCode": "202138",
+          "addressCountry": "IN"
+        },
+        "hasMap": "https://www.google.com/maps?cid=11471639168237154739",
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ],
+          "opens": "09:00",
+          "closes": "18:00"
+        }
       }
     </script>
   </head>
@@ -727,6 +795,11 @@ details p {
                 >Explore services</a
               >
             </div>
+            <div class="quick-contact">
+              <a href="tel:+918191065174" data-event="agency_call_click">Call +91 81910 65174</a>
+              <a href="https://wa.me/918191065174" target="_blank" rel="noopener noreferrer"
+                data-event="agency_whatsapp_click">WhatsApp</a>
+            </div>
           </div>
           <figure class="flow">
             <figcaption>Inside a campaign brief</figcaption>
@@ -762,7 +835,7 @@ details p {
           <p class="kicker">Agency services</p>
           <h2>Choose where to start.</h2>
           <p class="intro">
-            Based in Khair, we work with businesses across India.
+            Meet us in Khair, Aligarh, Greater Noida or Noida. We also work online across India.
             <a class="textlink" href="/services#delhi-ncr"
               >See how we plan campaigns for Noida, Greater Noida and Delhi NCR</a
             >.
@@ -781,6 +854,7 @@ details p {
               <a class="textlink" href="/services/ad-video-production"
                 >Explore Ad video production</a
               >
+              <p class="guide-link"><a class="textlink" href="/blog/video-ad-production-cost-noida">Compare video production quotes</a></p>
             </article>
             <article class="service-tile">
               <h3>
@@ -795,6 +869,7 @@ details p {
               <a class="textlink" href="/services/meta-ads"
                 >Explore Meta Ads management</a
               >
+              <p class="guide-link"><a class="textlink" href="/blog/meta-ads-lead-cost-greater-noida">Check the cost of a qualified lead</a></p>
             </article>
             <article class="service-tile">
               <h3>
@@ -809,6 +884,7 @@ details p {
               <a class="textlink" href="/services/google-ads"
                 >Explore Google Ads management</a
               >
+              <p class="guide-link"><a class="textlink" href="/blog/google-ads-budget-noida">Plan a Google Ads budget</a></p>
             </article>
             <article class="service-tile">
               <h3>
@@ -823,6 +899,7 @@ details p {
               <a class="textlink" href="/services/business-ai-automation"
                 >Explore Custom AI automation</a
               >
+              <p class="guide-link"><a class="textlink" href="/blog/whatsapp-crm-automation-noida">Connect WhatsApp and your CRM</a></p>
             </article>
           </div>
         </div>
@@ -932,7 +1009,10 @@ details p {
           </p>
           <div class="actions">
             <a class="button" href="/contact">Discuss your brief</a>
+            <a class="textlink" href="https://www.google.com/maps?cid=11471639168237154739" target="_blank" rel="noopener noreferrer"
+              data-event="agency_map_click">Find us in Khair on Google Maps</a>
           </div>
+          <p class="intro">Monday to Saturday, 9 am to 6 pm IST. Closed on Sunday.</p>
         </div>
       </section>
     </main>
