@@ -1,45 +1,33 @@
 "use strict";
 (() => {
-  const panel = document.querySelector(".controls");
-  const button = panel.querySelector("button");
-  const seek = panel.querySelector("input");
-  const time = panel.querySelector("time");
-  const frames = document.querySelectorAll(".ad-copy span");
-  const duration = Number(seek.max);
-  let elapsed = 0, since = 0, frame = null;
+  const cover = document.querySelector(".film-cover");
+  const film = document.querySelector(".creative video");
+  const message = document.querySelector(".film-error");
+  if (!cover || !film || !film.canPlayType("video/mp4")) return;
 
-  function render(seconds) {
-    elapsed = Math.min(duration, seconds);
-    const index = Math.min(frames.length - 1, Math.floor(elapsed * frames.length / duration));
-    frames.forEach((item, n) => { item.hidden = n !== index; });
-    seek.value = String(elapsed);
-    const text = Math.floor(elapsed) + " / " + duration + "s";
-    if (time.textContent !== text) time.textContent = text;
+  function restoreCover() {
+    if (film.hidden) return;
+    film.hidden = true;
+    cover.hidden = false;
+    message.hidden = false;
+    cover.focus({ preventScroll: true });
   }
-  function pause() {
-    cancelAnimationFrame(frame);
-    frame = null;
-    button.classList.remove("playing");
-    button.textContent = elapsed === duration ? "Replay" : elapsed ? "Resume" : "Play concept";
-  }
-  function tick(now) {
-    render(Math.max(0, (now - since) / 1000));
-    if (elapsed >= duration) pause();
-    else frame = requestAnimationFrame(tick);
-  }
-  button.addEventListener("click", () => {
-    if (frame !== null) return pause();
-    if (elapsed === duration) render(0);
-    since = performance.now() - elapsed * 1000;
-    button.textContent = "Pause";
-    button.classList.add("playing");
-    frame = requestAnimationFrame(tick);
+
+  // Without JavaScript the cover remains a direct link to the film.
+  cover.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    message.hidden = true;
+    cover.hidden = true;
+    film.hidden = false;
+    film.src = cover.href;
+    film.focus({ preventScroll: true });
+    film.play().catch(error => {
+      if (error.name !== "AbortError") restoreCover();
+    });
   });
-  seek.addEventListener("input", () => {
-    render(Number(seek.value));
-    if (frame === null || elapsed === duration) pause();
-    else since = performance.now() - elapsed * 1000;
+  film.addEventListener("error", restoreCover);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !film.paused) film.pause();
   });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
-  panel.hidden = false;
 })();
