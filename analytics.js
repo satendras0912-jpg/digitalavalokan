@@ -96,6 +96,10 @@ document.addEventListener("click",e=>{
   track(name);
   if(Object.hasOwn(map,name))countActivity(map[name]);
 });
+document.addEventListener("agency:whatsapp-draft",()=>{
+  track("agency_whatsapp_click");
+  countActivity("whatsapp");
+});
 document.addEventListener("agency:audit-start",()=>{track("audit_start");countActivity("audit_start");});
 document.addEventListener("agency:audit-complete",()=>{track("audit_complete");countActivity("audit_complete");});
 document.addEventListener("agency:review-received",e=>{

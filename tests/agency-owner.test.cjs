@@ -57,5 +57,40 @@ test('server rejects anonymous, wrong-account or unverified sessions and checks 
   assert.equal(requests.length,0);
   assert.equal((await send('valid')).status,200);assert.equal(requests.length,3);
   assert.equal((await send('valid',{...update,appointment:'2026-12-20T12:00:00+05:30'})).status,200);
-  assert.equal((await send('valid',{action:'manual',channel:'phone',label:'Example',id})).status,200);
+  const manual={action:"manual",channel:"phone",label:"Example",id};
+  assert.equal((await send("valid",manual)).status,200);
+  const whatsapp_brief={business:"Studio",area:"Noida",need:"Video ads",budget:"To discuss",start:"Later"};
+  assert.equal((await send("valid",{...manual,whatsapp_brief})).status,422);
+  const contact={...manual,channel:"whatsapp",whatsapp_brief};
+  assert.equal((await send("",contact)).status,401);
+  assert.equal((await send("valid",{...contact,whatsapp_brief:{rawChat:"disallowed"}})).status,422);
+  assert.equal((await send("valid",{...contact,whatsapp_brief:{need:"a".repeat(71)}})).status,422);
+  assert.equal((await send("valid",contact)).status,200);
+  const saved=JSON.parse(requests.at(-1)[1].body);
+  assert.equal(saved.stage,"new");assert.deepEqual(saved.whatsapp_brief,whatsapp_brief);
+  const review={...update,stage:"contacted",version:"2026-12-19T10:30:00Z",whatsapp_brief,review_at:"2026-12-20T12:00:00+05:30"};
+  assert.equal((await send("valid",{...review,stage:"booked"})).status,422);
+  assert.equal((await send("valid",{...review,review_at:"bad"})).status,422);
+  assert.equal((await send("valid",review)).status,200);
+  assert.match(requests.at(-1)[0],/channel=eq.whatsapp/);
+  assert.equal(JSON.parse(requests.at(-1)[1].body).appointment,null);
+});
+
+test('follow-ups use IST, keep old open leads, prioritise due times and respect custom reviews',()=>{
+  const {followUps,flatten}=vm.runInNewContext(front+';({followUps,flatten})');
+  const now=Date.parse('2026-12-20T21:30:00+05:30');
+  const received_at=new Date(now-40*86400000);
+  const data={enquiries:Array.from({length:9},(_,id)=>({id,received_at})),tracking:[
+    {id:1,stage:"contacted",review_at:"2026-12-20T23:59:00+05:30"},
+    {id:2,stage:"contacted",review_at:"2026-12-21T00:00:00+05:30"},
+    {id:3,stage:"booked",appointment:new Date(now-3600000)},
+    {id:4,stage:"closed"},{id:5,stage:"test"},{id:6,stage:"cancelled"},
+    {id:7,stage:"contacted",client_won:true},
+    {id:8,stage:"contacted",updated_at:new Date(now-86400000)}
+  ].map(x=>({...x,channel:"website"}))};
+  const tasks=followUps(flatten(data),now);
+  assert.equal(tasks.map(t=>t.lead.id).join(","),"0,3,8,1");
+  assert.equal(tasks[0].action,"Reply overdue");
+  assert.equal(tasks[1].action,"Record outcome");
+  assert.equal(tasks[2].due,now);
 });
