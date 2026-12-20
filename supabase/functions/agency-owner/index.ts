@@ -36,7 +36,7 @@ async function read(req:Request) {
     const {value,done}=await reader.read();
     if(done) break;
     size+=value.length;
-    if(size>2048){await reader.cancel();throw Error();}
+    if(size>12288){await reader.cancel();throw Error();}
     text+=decoder.decode(value,{stream:true});
   }
   return JSON.parse(text+decoder.decode());
@@ -90,6 +90,24 @@ Deno.serve(async(req:Request)=>{
       ]);
       return reply({enquiries,tracking,counts});
     }
+    const deal=body.deal;
+    if(deal!==undefined){
+      if(!deal || typeof deal!=="object" || Array.isArray(deal) ||
+         !["new","qualified","meeting","proposal","won","lost"].includes(deal.step) ||
+         !["","video","meta","google","both","workflow","growth","enterprise"].includes(deal.service) ||
+         !Number.isSafeInteger(deal.value)||deal.value<0||deal.value>99999999999999 ||
+         Object.entries(deal).some(([k,v])=> {
+           if(["step","service","value"].includes(k))return false;
+           if(!["business","area","need","budget","start","client","scope"].includes(k))return true;
+           return typeof v!=="string" || v.length>(k==="scope"?650:k==="client"?90:70) ||
+             /[\x00-\x09\x0b-\x1f]/.test(v) || (k!=="scope" && v.includes("\n"));
+         }))return reply({},422);
+      if(body.action==="manual" && deal.step!=="new")return reply({},422);
+      if(body.action==="update" && ((deal.step==="won")!==body.won ||
+          (deal.step==="lost"&&!["closed","cancelled"].includes(body.stage)) ||
+          (["closed","cancelled"].includes(body.stage)&&!["lost","won"].includes(deal.step)) ||
+          (body.stage==="test"&&deal.step!=="new")))return reply({},422);
+    }
     const brief=body.whatsapp_brief;
     if(brief!=null && (typeof brief!=="object" || Array.isArray(brief) ||
       Object.entries(brief).some(([k,v])=>!["business","area","need","budget","start"].includes(k)
@@ -99,7 +117,7 @@ Deno.serve(async(req:Request)=>{
       if(!["phone","whatsapp"].includes(body.channel)||typeof body.label!=="string"||
         !body.label.trim()||body.label.length>100||!uuid.test(body.id))return reply({},422);
       await db("agency_followups",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},
-        body:JSON.stringify({id:body.id,channel:body.channel,label:body.label.trim(),stage:"new",whatsapp_brief:brief??null})});
+        body:JSON.stringify({id:body.id,channel:body.channel,label:body.label.trim(),stage:"new",deal,whatsapp_brief:brief??null})});
       return reply({ok:true});
     }
     if(body.action==="update"){
@@ -112,7 +130,7 @@ Deno.serve(async(req:Request)=>{
         !/^20\d\d-\d\d-\d\dT\d\d:\d\d:00\+05:30$/.test(body.review_at) ||
         !Number.isFinite(Date.parse(body.review_at))))return reply({},422);
       if(body.version===null && brief!=null)return reply({},422);
-      const patch={
+      const patch={deal,
         ...(brief!==undefined?{whatsapp_brief:brief}:{}),
         ...(body.stage==="contacted"&&body.review_at===undefined?{}:{review_at:body.review_at??null}),
         ...(sale?{client_won:body.won,revenue_inr:body.paise/100}:{}),stage:body.stage,appointment:null as string|null,updated_at:new Date().toISOString()};

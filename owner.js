@@ -38,12 +38,124 @@ function dmLink(){
   link.rel="noopener noreferrer";
   return link;
 }
+const steps={new:"New",qualified:"Qualified",meeting:"Meeting",proposal:"Proposal",won:"Won",lost:"Lost"};
+const packages={
+  video:["AI video ads",14999,"per batch","Two 15-second vertical ads, including script, AI voiceover, captions, editing and one revision."],
+  meta:["Meta Ads",14999,"per month","Meta campaign setup, copy, tracking review, weekly optimisation and monthly reporting."],
+  google:["Google Ads",14999,"per month","Google campaign setup, copy, tracking review, weekly optimisation and monthly reporting."],
+  both:["Meta + Google Ads",22999,"per month","Management of both platforms, copy, tracking review, weekly optimisation and monthly reporting."],
+  workflow:["AI workflow setup",24999,"one time","One enquiry source connected to a CRM or sheet, AI summary, assignment, follow-up reminder, testing and handover."],
+  growth:["Complete Growth",49999,"per month","Meta and Google Ads management, four 15-second videos a month, one follow-up workflow at onboarding and a monthly performance review."],
+  enterprise:["Enterprise automation",0,"custom scope",""]
+};
+function salesStep(r){
+  if(r.won)return "won";
+  if(["closed","cancelled"].includes(r.stage))return "lost";
+  const step=r.deal?.step;
+  if(["qualified","meeting","proposal"].includes(step))return step;
+  return step==="new"?"new":isBooked(r)?"meeting":"new";
+}
+function priority(r){
+  const d={...r.whatsapp_brief,...r.deal};
+  const known=v=>Boolean(v?.trim()&&!/^(unknown|later|to discuss|unsure|tbd|n\/?a|not sure|undecided|-)$/i.test(v.trim()));
+  const score=(known(d.business)?10:0)+(known(d.need)?25:0)+(known(d.budget)?20:0)+(known(d.start)?15:0)
+    +({qualified:10,meeting:20,proposal:30,won:30}[salesStep(r)]||0);
+  return {score,heat:score>=70?"Hot":score>=35?"Warm":"Cold"};
+}
+function drawPipeline(leads){
+  const totals=byId("totals"), lanes=byId("pipeline");
+  totals.replaceChildren();lanes.replaceChildren();
+  const open=leads.filter(r=>!["won","lost"].includes(salesStep(r)));
+  const value=a=>rupees(a.reduce((s,r)=>s+(r.deal?.value||0),0));
+  const won=leads.filter(r=>r.won);
+  for(const [label,n] of [["Open pipeline",value(open)],["Collected",rupees(won.reduce((s,r)=>s+r.paise,0))],["Hot · open",open.filter(r=>priority(r).heat==="Hot").length],["Win rate",pct(won.length,leads.length)]]){
+    const c=node("div");c.append(node("small",label),node("strong",n));totals.append(c);
+  }
+  for(const [key,title] of Object.entries(steps)){
+    const group=leads.filter(r=>salesStep(r)===key);
+    const b=node("button",undefined,"lane "+key);
+    b.append(node("span",title),node("strong",group.length),node("small",value(group)+" quoted"));
+    b.setAttribute("aria-pressed",String(byId("salesFilter").value===key));
+    b.onclick=()=>{
+      for(const name of ["search","type-filter","stage","heat"])byId(name).value="";
+      byId("salesFilter").value=byId("salesFilter").value===key?"":key;
+      draw();byId("register").scrollIntoView();
+    };
+    lanes.append(b);
+  }
+}
+function dealData(){
+  const d={step:current&&byId("newStage").value!=="test"?byId("step").value:"new",
+    service:byId("service").value,value:Math.round(Number(byId("value").value)*100)};
+  for(const k of ["client","scope","business","area","need","budget","start"]){
+    const t=byId(["client","scope"].includes(k)?k:"wa-"+k).value.trim();
+    if(t)d[k]=t;
+  }
+  return d;
+}
+function showRating(){
+  const d=dealData(),p=priority({deal:d,stage:byId("newStage").value,won:d.step==="won"});
+  byId("rating").textContent=p.heat+" · "+p.score+"/100";
+}
+function quoteTerms(){
+  const key=byId("service").value;
+  return key?(packages[key][2]+(["meta","google","both","growth"].includes(key)?" · Media spend is separate.":"")):"";
+}
+function previewProposal(){
+  const d=dealData(),client=d.client;
+  if(!client||!d.service||!d.scope||!(d.value>0)||!byId("value").checkValidity()){
+    byId("editError").textContent="Add a client, service, positive fee and scope to preview.";
+    byId("editError").scrollIntoView({block:"nearest"});return;
+  }
+  byId("editError").textContent="";
+  const sheet=byId("sheet");
+  sheet.replaceChildren(node("b","Digital Avalokan AI   /   Service proposal","eyebrow"),
+    node("p",stamp(Date.now()).slice(0,10)+"   ·   Prepared for "+client,"muted"),
+    node("h2",packages[d.service][0]),node("p",d.scope,"scope"),
+    node("strong",rupees(d.value)+" "+quoteTerms()),
+    node("p","Next step · Confirm the scope and agree a start date before work begins."),
+    node("small","contact@digitalavalokan.com   ·   digitalavalokan.com"));
+  byId("proposal").showModal();
+}
+function setupSales(){
+  for(const [k,v] of Object.entries(steps))for(const id of ["step","salesFilter"])byId(id).add(new Option(v,k));
+  for(const [k,v] of Object.entries(packages))byId("service").add(new Option(v[0],k));
+  byId("service").onchange=()=>{
+    const pack=packages[byId("service").value];
+    byId("terms").textContent=quoteTerms();
+    byId("value").value=pack?.[1]||"";
+    byId("scope").value=pack?.[3]||"";
+  };
+  byId("preview").onclick=previewProposal;
+  byId("back").onclick=()=>byId("proposal").close();
+  byId("print").onclick=()=>window.print();
+  byId("goRegister").onclick=()=>byId("register").scrollIntoView();
+  byId("edit").oninput=showRating;
+  byId("proposal").onclose=()=>byId("sheet").replaceChildren();
+  byId("step").onchange=()=>{
+    const step=byId("step").value,s=byId("newStage");
+    if(step==="lost"){
+      s.value=s.value==="booked"?"cancelled":"closed";
+    }else if(["closed","cancelled","test"].includes(s.value)||step==="won"&&s.value==="new")s.value=step==="new"?"new":"contacted";
+    toggleTime();
+  };
+  byId("newStage").onchange=()=>{
+    const s=byId("newStage").value,d=byId("step");
+    if(s==="test")d.value="new";
+    else if(["cancelled","closed"].includes(s))d.value="lost";
+    else if(d.value==="lost"||s==="new"&&d.value==="won")d.value="new";
+    if(s==="booked"&&["new","qualified"].includes(d.value))d.value="meeting";
+    toggleTime();
+  };
+  for(const b of document.querySelectorAll("[data-hours]"))b.onclick=()=>byId("reviewAt").value=stamp(Date.now()+Number(b.dataset.hours)*3600000);
+}
+
 function flatten(data) {
   const map = new Map(data.tracking.map(x=>[x.id,x]));
   const leads = data.enquiries.map(x=>{
     const follow=map.get(x.id);
     const campaign=[x.utm_source,x.utm_medium,x.utm_campaign].filter(Boolean).join(" / ");
-    return {...x,...outcome(follow),stage:follow?.stage||"new",appointment:follow?.appointment,review_at:follow?.review_at,version:follow?.updated_at||null,
+    return {...x,...outcome(follow),deal:follow?.deal,contacted_at:follow?.contacted_at,stage:follow?.stage||"new",appointment:follow?.appointment,review_at:follow?.review_at,version:follow?.updated_at||null,
       channel:"website",campaign:campaign||"Website · untagged"};
   });
   for(const x of data.tracking) if(x.channel!=="website"){
@@ -72,11 +184,11 @@ function followUps(list, now) {
     if(lead.won&&!isBooked(lead))continue;
     let due,kind,action;
     if(lead.stage==="new"){
-      due=Date.parse(lead.received_at)+2*3600000;
+      due=Date.parse(lead.received_at)+3600000;
       kind="new";
       action=due<=now?"Reply overdue":"First reply";
     }else if(lead.stage==="contacted"){
-      due=lead.review_at?Date.parse(lead.review_at):Date.parse(lead.version||lead.received_at)+86400000;
+      due=lead.review_at?Date.parse(lead.review_at):Date.parse(lead.contacted_at||lead.version||lead.received_at)+86400000;
       kind="contacted";
       action="Review follow-up";
     }else if(isBooked(lead)){
@@ -98,7 +210,8 @@ function drawQueue(){
   byId("queueCount").textContent=matches.length+(matches.length===1?" task · ":" tasks · ")+matches.filter(x=>x.due<=now).length+" due now";
   for(const {lead,due,kind,action} of matches.slice(0,queueLimit)){
     const card=node("article"), info=node("div");
-    info.append(node("b",lead.business),node("p",labels[lead.channel]+" · "+stages[kind],"muted"));
+    info.append(node("b",lead.deal?.client||lead.business),node("p",labels[lead.channel]+" · "+stages[kind],"muted"));
+    if(!lead.won)info.append(node("span",priority(lead).heat+" · "+steps[salesStep(lead)],"pill "+priority(lead).heat));
     const detail=isDM(lead)?dmDetail(lead):lead.workflow||briefText(lead);
     if(detail)info.append(node("p",detail.slice(0,180),"brief"));
     const time=node("div");
@@ -115,14 +228,15 @@ function drawQueue(){
 function logout(message=""){
   token=""; serial++; records=[];counts=[];current=null;
   clearTimeout(expiry);clearInterval(poll);
+  byId("proposal").close();byId("sheet").replaceChildren();
   byId("editor").close();
   byId("edit").reset();
-  byId("search").value="";
+  byId("salesFilter").value=byId("heat").value=byId("search").value="";
   byId("type-filter").value="";
   byId("stage").value="";
   queueLimit=5;
   byId("queueFilter").value="";
-  for(const field of ["queue","queueCount","context","rows","campaigns","activity","metrics","sync","editTitle","editError"])byId(field).replaceChildren();
+  for(const field of ["pipeline","totals","queue","queueCount","context","rows","campaigns","activity","metrics","sync","editTitle","editError"])byId(field).replaceChildren();
   byId("logout").hidden=byId("dashboard").hidden=true;
   byId("gate").hidden=false;
   byId("status").textContent=message;
@@ -149,6 +263,7 @@ function row(parent,values){
 function draw(){
   drawQueue();
   const {from,all,valid,groups,booked}=summary(records,Number(byId("range").value),Date.now());
+  drawPipeline(valid);
   const metrics=byId("metrics");metrics.replaceChildren();
   const tally=k=>counts.filter(c=>c.day>=from&&c.event===k).reduce((n,c)=>n+Number(c.total),0);
   const audits=valid.filter(isAudit);
@@ -173,12 +288,23 @@ function draw(){
   for(const rec of all){
     if(stage?rec.stage!==stage:rec.stage==="test")continue;
     if(!matchesType(rec,type))continue;
-    if(![rec.name,rec.business,rec.email,rec.campaign,rec.id,rec.dm_latest,rec.dm_sender,briefText(rec)].join(" ").toLowerCase().includes(q))continue;
+    const step=salesStep(rec),rating=priority(rec);
+    if(byId("salesFilter").value&&byId("salesFilter").value!==step)continue;
+    if(byId("heat").value&&byId("heat").value!==rating.heat)continue;
+    if(![rec.name,rec.business,rec.deal?.client,rec.deal?.service,rec.email,rec.campaign,rec.id,rec.dm_latest,rec.dm_sender,briefText(rec)].join(" ").toLowerCase().includes(q))continue;
     const item=node("article"),head=node("div",undefined,"toolbar");
     const btn=node("button","Update","light");btn.onclick=()=>editRecord(rec);
-    head.append(node("b",rec.business),node("span",stages[rec.stage],"pill "+rec.stage),btn);
+    head.append(node("b",rec.deal?.client||rec.business),node("span",stages[rec.stage],"pill "+rec.stage),btn);
     if(isAudit(rec))head.insertBefore(node("span","Automation audit","pill"),btn);
     item.append(head,node("p",date(rec.received_at)+" · "+rec.campaign,"muted"));
+    if(rec.stage!=="test"){
+      const line=node("div",undefined,"signals");
+      line.append(node("span",steps[step],"pill"));
+      if(!["won","lost"].includes(step))line.append(node("span",rating.heat+" · "+rating.score,"pill "+rating.heat));
+      if(packages[rec.deal?.service])line.append(node("span",packages[rec.deal.service][0]));
+      if(rec.deal?.value)line.append(node("b",rupees(rec.deal.value)+" quoted"));
+      item.append(line);
+    }
     if(isDM(rec)){
       item.append(node("p",dmDetail(rec),"muted"),node("p","Sender reference · "+rec.dm_sender,"muted"),dmLink());
     }
@@ -207,31 +333,30 @@ async function refresh(){
     byId("status").textContent="";
   }catch(e){if(round===serial)byId("status").textContent="Refresh failed. Check your connection and try again.";}
 }
-function toggleOutcome(){
-  const valid=Boolean(current)&&!["new","test","cancelled"].includes(byId("newStage").value);
-  byId("outcome").hidden=!valid;
-  byId("amount").disabled=byId("amountLabel").hidden=!valid||!byId("won").checked;
-}
 const briefFields=["business","area","need","budget","start"];
 function briefText(rec){
-  return briefFields.map(key=>rec.whatsapp_brief?.[key]).filter(Boolean).join(" · ");
-}
-function toggleBrief(){
-  const enabled=(current?.channel||byId("channel").value)==="whatsapp";
-  byId("qualify").hidden=byId("qualify").disabled=!enabled;
+  return briefFields.map(key=>rec.deal?.[key]||rec.whatsapp_brief?.[key]).filter(Boolean).join(" · ");
 }
 function toggleTime(){
-  byId("reviewWhen").hidden=byId("reviewAt").disabled=!current||byId("newStage").value!=="contacted";
-  toggleOutcome();
-  const needed=Boolean(current)&&byId("newStage").value==="booked";
-  byId("slot").required=needed;byId("slot").disabled=byId("when").hidden=!needed;
+  const stage=byId("newStage").value;
+  byId("shortcuts").hidden=byId("reviewWhen").hidden=byId("reviewAt").disabled=!current||stage!=="contacted";
+  byId("outcome").hidden=byId("amount").disabled=!current||byId("step").value!=="won";
+  const needed=Boolean(current)&&stage==="booked";
+  byId("slot").required=needed;byId("slot").disabled=byId("when").hidden=byId("bookingHelp").hidden=!needed;
+  showRating();
 }
 function editRecord(rec){
   current=rec;manualId=crypto.randomUUID();
   byId("edit").reset(); byId("manual").hidden=Boolean(rec);byId("existing").hidden=!rec;
   byId("label").required=!rec;
-  toggleBrief();
-  for(const key of briefFields)byId("wa-"+key).value=rec?.whatsapp_brief?.[key]||"";
+  byId("qualify").disabled=byId("qualify").hidden=false;
+  byId("step").value=rec?salesStep(rec):"new";
+  byId("service").value=rec?.deal?.service||"";
+  byId("terms").textContent=quoteTerms();
+  byId("value").value=rec?.deal?.value?rec.deal.value/100:"";
+  byId("scope").value=rec?.deal?.scope||"";
+  byId("client").value=rec?.deal?.client||(rec?.channel==="website"?rec.business.slice(0,90):"");
+  for(const key of briefFields)byId("wa-"+key).value=rec?.deal?.[key]||rec?.whatsapp_brief?.[key]||"";
   byId("reviewAt").value=rec?.review_at?stamp(rec.review_at):"";
   byId("context").textContent=rec?.channel==="website"
     ? [rec.name,rec.email,rec.workflow].filter(Boolean).join("\n") : "";
@@ -241,9 +366,10 @@ function editRecord(rec){
     byId("context").append(dmLink());
   }
   byId("newStage").value=rec?.stage||"new";
-  byId("won").checked=!!rec?.won;
+
   byId("amount").value=(rec?.paise||0)/100;
   byId("slot").value=rec?.appointment?stamp(rec.appointment):"";
+  byId("editor").scrollTop=0;
   byId("editError").textContent="";toggleTime();byId("editor").showModal();
 }
 async function submitEdit(event){
@@ -253,18 +379,20 @@ async function submitEdit(event){
   const body=current?{action:"update",id:current.id,version:current.version,stage,
     appointment:stage==="booked"?byId("slot").value+":00+05:30":null}
     :{action:"manual",id:manualId,channel:byId("channel").value,label:byId("label").value.trim()};
+  body.deal=dealData();
   if(current){
     body.review_at=stage==="contacted"&&byId("reviewAt").value?byId("reviewAt").value+":00+05:30":null;
-    body.won=!byId("outcome").hidden&&byId("won").checked;
+    body.won=body.deal.step==="won";
     if(current.won&&!body.won&&!window.confirm("Remove this sale and its recorded amount from reports?"))return;
     body.paise=body.won?Math.round(Number(byId("amount").value)*100):0;
   }
-  if(!byId("qualify").disabled){
+  if((current?.channel||body.channel)==="whatsapp"){
     const entries=briefFields.map(k=>[k,byId("wa-"+k).value.trim()]).filter(([,v])=>v);
     body.whatsapp_brief=entries.length?Object.fromEntries(entries):null;
   }
   if(current && stage==="booked" && (!isBooked(current)||stamp(current.appointment)!==byId("slot").value)
     && !window.confirm("Confirm the consultation agreed with the customer for "+date(body.appointment)+"?"))return;
+  if(current && isBooked(current) && stage!=="booked" && !window.confirm("Remove the confirmed consultation from bookings?"))return;
   byId("save").disabled=true;
   try{await request(body);byId("editor").close();await refresh();}
   catch(e){byId("editError").textContent=e.message;}
@@ -289,11 +417,9 @@ function init(){
   byId("moreTasks").onclick=()=>{queueLimit+=5;drawQueue();};
   byId("add").onclick=()=>editRecord(null);
   byId("cancel").onclick=()=>byId("editor").close();
-  byId("channel").onchange=toggleBrief;
-  byId("won").onchange=toggleOutcome;
-  byId("newStage").onchange=toggleTime;
+  setupSales();
   byId("edit").onsubmit=submitEdit;
-  for(const field of ["range","stage","search","type-filter"])byId(field).oninput=draw;
+  for(const field of ["range","stage","search","type-filter","heat","salesFilter"])byId(field).oninput=draw;
   window.addEventListener("pagehide",()=>logout());
   const script=node("script");
   script.src="https://accounts.google.com/gsi/client";
