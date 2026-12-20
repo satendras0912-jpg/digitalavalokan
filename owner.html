@@ -7,8 +7,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com https://fgtxbwvpghpkurpabvor.supabase.co; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Agency Sales CRM | Digital Avalokan AI</title>
-  <link rel="stylesheet" href="/owner.css?v=20261220-crm3">
-  <script defer src="/owner.js?v=20261220-crm3"></script>
+  <link rel="stylesheet" href="/owner.css?v=20261220-crm4">
+  <script defer src="/owner.js?v=20261220-crm4"></script>
 </head>
 <body>
 <header><div class="wrap toolbar"><a href="/"><img src="/assets/wordmark.webp" width="180" height="46" alt="Digital Avalokan AI"></a><span>Owner access</span><button id="logout" hidden>Sign out</button></div></header>
@@ -31,6 +31,7 @@
       <div class="toolbar"><h2>Sales pipeline</h2><button id="goRegister" class="light">Open register ↓</button></div>
       <div id="totals"></div>
       <div id="pipeline" aria-label="Filter register by sales stage"></div>
+      <p class="muted" id="inactiveInfo" hidden></p>
       <p class="muted">Select a stage to see its leads. Pipeline shows open quotes, counting one month for retainers. Collected reflects payments you record against won clients. Both use the enquiry date range.</p>
     </section>
     <section class="panel tasks" aria-labelledby="taskTitle">
@@ -92,7 +93,7 @@
         <label>Sales stage<select id="step"></select></label>
         <label>Contact &amp; booking<select id="newStage"></select></label>
         </div>
-        <p class="muted">Only Booked with a confirmed time counts as a consultation. Meeting tracks sales progress only.</p>
+        <p class="muted">Only Booked with a confirmed time counts as a consultation. Meeting tracks sales progress only. Choose Lost explicitly to record a lost deal.</p>
         <label id="reviewWhen">Next follow-up (IST, optional)<input type="datetime-local" id="reviewAt" min="2020-01-01T00:00" max="2099-12-31T23:59"></label>
         <div id="shortcuts" class="toolbar" hidden><span>From now</span><button type="button" class="light" data-hours="1">+1h</button><button type="button" class="light" data-hours="24">+24h</button><button type="button" class="light" data-hours="72">+3 days</button></div>
         <label id="when">Agreed consultation time (IST)<input type="datetime-local" id="slot" min="2020-01-01T00:00" max="2099-12-31T23:59"></label>

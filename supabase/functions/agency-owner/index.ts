@@ -105,7 +105,7 @@ Deno.serve(async(req:Request)=>{
       if(body.action==="manual" && deal.step!=="new")return reply({},422);
       if(body.action==="update" && ((deal.step==="won")!==body.won ||
           (deal.step==="lost"&&!["closed","cancelled"].includes(body.stage)) ||
-          (["closed","cancelled"].includes(body.stage)&&!["lost","won"].includes(deal.step)) ||
+          (["closed","cancelled"].includes(body.stage)&&!["new","lost","won"].includes(deal.step)) ||
           (body.stage==="test"&&deal.step!=="new")))return reply({},422);
     }
     const brief=body.whatsapp_brief;
