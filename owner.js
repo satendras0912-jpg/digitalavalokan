@@ -3,7 +3,7 @@ const byId = id => document.getElementById(id);
 const api = "https://fgtxbwvpghpkurpabvor.supabase.co/functions/v1/agency-owner";
 const clientId = "1071616217585-kvuqnvu10o3a1f5eqnn64k1blh60rv6l.apps.googleusercontent.com";
 const stages = {new:"New",contacted:"Contacted",booked:"Booked",cancelled:"Cancelled",closed:"Closed",test:"Test / spam"};
-const labels = {website:"Website",phone:"Phone",whatsapp:"WhatsApp"};
+const labels = {website:"Website",phone:"Phone",whatsapp:"WhatsApp",instagram:"Instagram",messenger:"Facebook Messenger"};
 const node = (tag, text, style) => {
   const el = document.createElement(tag);
   if (text !== undefined) el.textContent = text;
@@ -20,6 +20,24 @@ const rupees = n => "₹"+(n/100).toLocaleString("en-IN",{maximumFractionDigits:
 const outcome = x => ({won:x?.client_won===true,paise:x?.client_won?Math.round(Number(x.revenue_inr||0)*100):0});
 const isAudit = lead => lead.channel==="website" &&
   lead.workflow?.split("\n",1)[0]==="Automation audit | Consultation request";
+const isDM=lead=>lead.channel==="instagram"||lead.channel==="messenger";
+function matchesType(rec,type){
+  if(!type)return true;
+  if(type==="dm")return isDM(rec);
+  if(type==="audit")return isAudit(rec);
+  if(type==="other")return !isAudit(rec)&&!isDM(rec);
+  return rec.channel===type;
+}
+function dmDetail(rec){
+  return "Latest keyword · "+rec.dm_latest+" · "+date(rec.dm_received_at);
+}
+function dmLink(){
+  const link=node("a","Open Meta Inbox ↗");
+  link.href="https://business.facebook.com/latest/inbox?business_id=346919729688787&asset_id=110397348218957";
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  return link;
+}
 function flatten(data) {
   const map = new Map(data.tracking.map(x=>[x.id,x]));
   const leads = data.enquiries.map(x=>{
@@ -29,7 +47,7 @@ function flatten(data) {
       channel:"website",campaign:campaign||"Website · untagged"};
   });
   for(const x of data.tracking) if(x.channel!=="website"){
-    leads.push({...x,...outcome(x),received_at:x.created_at,business:x.label,campaign:labels[x.channel]+" · manual",version:x.updated_at});
+    leads.push({...x,...outcome(x),received_at:x.created_at,business:x.label,campaign:labels[x.channel]+" · "+(isDM(x)?x.dm_keyword:"manual"),version:x.updated_at});
   }
   return leads.sort((a,b)=>Date.parse(b.received_at)-Date.parse(a.received_at));
 }
@@ -81,7 +99,7 @@ function drawQueue(){
   for(const {lead,due,kind,action} of matches.slice(0,queueLimit)){
     const card=node("article"), info=node("div");
     info.append(node("b",lead.business),node("p",labels[lead.channel]+" · "+stages[kind],"muted"));
-    const detail=lead.workflow||briefText(lead);
+    const detail=isDM(lead)?dmDetail(lead):lead.workflow||briefText(lead);
     if(detail)info.append(node("p",detail.slice(0,180),"brief"));
     const time=node("div");
     time.append(node("span",action,"pill "+(due<=now?"due":"")),node("p",date(due),"muted"));
@@ -137,7 +155,7 @@ function draw(){
   for(const [title,total] of [["Landings",tally("landing")],["Audits started",tally("audit_start")],
       ["Reports viewed",tally("audit_complete")],["Audit requests",audits.length],
       ["Audit requests booked",audits.filter(isBooked).length],["All enquiries",valid.length],["New",valid.filter(x=>x.stage==="new").length],
-      ["Clients won",valid.filter(x=>x.won).length],["Collected",rupees(valid.reduce((n,x)=>n+x.paise,0))],
+      ["Agency DMs",valid.filter(isDM).length],["Clients won",valid.filter(x=>x.won).length],["Collected",rupees(valid.reduce((n,x)=>n+x.paise,0))],
       ["Consultations booked",booked],["Conversion",pct(booked,valid.length)]]){
     const card=node("article");card.append(node("small",title),node("strong",total,title==="Collected"?"amount":""));metrics.append(card);
   }
@@ -154,13 +172,16 @@ function draw(){
   const rows=byId("rows");rows.replaceChildren();
   for(const rec of all){
     if(stage?rec.stage!==stage:rec.stage==="test")continue;
-    if(type && (type==="audit")!==isAudit(rec))continue;
-    if(![rec.name,rec.business,rec.email,rec.campaign,rec.id,briefText(rec)].join(" ").toLowerCase().includes(q))continue;
+    if(!matchesType(rec,type))continue;
+    if(![rec.name,rec.business,rec.email,rec.campaign,rec.id,rec.dm_latest,rec.dm_sender,briefText(rec)].join(" ").toLowerCase().includes(q))continue;
     const item=node("article"),head=node("div",undefined,"toolbar");
     const btn=node("button","Update","light");btn.onclick=()=>editRecord(rec);
     head.append(node("b",rec.business),node("span",stages[rec.stage],"pill "+rec.stage),btn);
     if(isAudit(rec))head.insertBefore(node("span","Automation audit","pill"),btn);
     item.append(head,node("p",date(rec.received_at)+" · "+rec.campaign,"muted"));
+    if(isDM(rec)){
+      item.append(node("p",dmDetail(rec),"muted"),node("p","Sender reference · "+rec.dm_sender,"muted"),dmLink());
+    }
     if(rec.review_at)item.append(node("p","Next follow-up · "+date(rec.review_at)));
     if(briefText(rec))item.append(node("p",briefText(rec),"muted"));
     if(rec.won)item.append(node("p","Client won · "+rupees(rec.paise)+" collected","pill booked"));
@@ -215,6 +236,10 @@ function editRecord(rec){
   byId("context").textContent=rec?.channel==="website"
     ? [rec.name,rec.email,rec.workflow].filter(Boolean).join("\n") : "";
   byId("editTitle").textContent=rec?rec.business:"New phone or WhatsApp enquiry";
+  if(rec&&isDM(rec)){
+    byId("context").textContent=labels[rec.channel]+" · "+date(rec.received_at)+"\n"+dmDetail(rec)+"\n";
+    byId("context").append(dmLink());
+  }
   byId("newStage").value=rec?.stage||"new";
   byId("won").checked=!!rec?.won;
   byId("amount").value=(rec?.paise||0)/100;
