@@ -1,0 +1,16 @@
+#prepareBrief[hidden],#directChat[hidden]{display:none}
+#waDialog{width:min(94vw,590px);max-width:94vw;max-height:94dvh;padding:clamp(18px,4vw,34px);border:0;border-radius:18px;color:var(--ink);overscroll-behavior:contain}
+#waDialog::backdrop{background:#111333ad}
+#waBrief{display:grid;gap:16px}
+.wa-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#waClose{background:none;border:0;padding:10px}
+#waBrief h2{font-size:clamp(1.6rem,4vw,2rem)}
+#waBrief p{margin:0;line-height:1.45}
+#waBrief button,#prepareBrief{cursor:pointer}
+#waBrief label,#waBrief input,#waBrief select{min-width:0}
+#waBrief select{display:block;font:inherit;color:var(--ink);width:100%;margin-top:7px;padding:11px 8px;background:white;border:1px solid #9596a6;border-radius:6px}
+#waBrief .fine{font-size:.9rem;color:var(--muted)}
+#waBrief>a{text-align:center}
+@media(min-width:561px){#waBrief .enquiry-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#waBrief .enquiry-fields{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:560px){#waBrief{gap:12px}#waBrief .enquiry-fields{gap:10px}#waBrief p:not(.kicker){font-size:.92rem}}

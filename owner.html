@@ -7,8 +7,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com https://fgtxbwvpghpkurpabvor.supabase.co; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Agency consultations | Digital Avalokan AI</title>
-  <link rel="stylesheet" href="/owner.css?v=20261219-15">
-  <script defer src="/owner.js?v=20261219-15"></script>
+  <link rel="stylesheet" href="/owner.css?v=20261220-queue1">
+  <script defer src="/owner.js?v=20261220-queue1"></script>
 </head>
 <body>
 <header><div class="wrap toolbar"><a href="/"><img src="/assets/wordmark.webp" width="180" height="46" alt="Digital Avalokan AI"></a><span>Owner access</span><button id="logout" hidden>Sign out</button></div></header>
@@ -27,6 +27,19 @@
       <button id="refresh">Refresh</button>
     </div>
     <p class="muted" id="sync"></p>
+    <section class="panel tasks" aria-labelledby="taskTitle">
+      <div class="toolbar">
+        <h2 id="taskTitle">Today’s follow-ups <span class="pill">IST</span></h2>
+        <label>Show tasks<select id="queueFilter">
+          <option value="">All open tasks</option><option value="new">First replies</option>
+          <option value="contacted">Follow-up reviews</option><option value="booked">Consultations</option>
+        </select></label>
+      </div>
+      <strong id="queueCount" role="status"></strong>
+      <p class="muted">Includes overdue tasks from all dates. Aim to reply within 2 hours. After contact, set the next review or use the 24-hour default. Follow-ups are manual.</p>
+      <div id="queue"></div>
+      <button class="light" id="moreTasks" hidden>Show 5 more</button>
+    </section>
     <div class="cards" id="metrics"></div>
     <p class="muted">Conversion = booked consultations ÷ enquiries received in the selected period. A reschedule counts once. Revenue is the cumulative amount you recorded for leads received in this period, not a payment-date report. Cancelled bookings and tests do not count as bookings.</p>
     <section class="panel">
@@ -55,14 +68,25 @@
     </section>
   </section>
   <dialog id="editor">
-    <form id="edit">
+    <form id="edit" autocomplete="off">
       <h2 id="editTitle">Update enquiry</h2>
       <div id="manual">
         <label>Channel<select id="channel"><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option></select></label>
         <label>Business or contact reference<input type="text" id="label" maxlength="100" autocomplete="off"></label>
       </div>
+      <fieldset id="qualify" hidden disabled>
+        <legend>WhatsApp brief</legend>
+        <p class="muted">Record only what the customer shared. Leave unknown details blank. No chat history, patient or payment details.</p>
+        <label>Business type<input id="wa-business" maxlength="70"></label>
+        <label>City or service area<input id="wa-area" maxlength="70"></label>
+        <label>Service needed<input id="wa-need" maxlength="70"></label>
+        <label>Service budget<input id="wa-budget" maxlength="70"></label>
+        <label>When to start<input id="wa-start" maxlength="70"></label>
+      </fieldset>
       <div id="existing">
+        <p id="context" class="muted"></p>
         <label>Current status<select id="newStage"></select></label>
+        <label id="reviewWhen">Next follow-up (IST, optional)<input type="datetime-local" id="reviewAt" min="2020-01-01T00:00" max="2099-12-31T23:59"></label>
         <label id="when">Consultation date and time (IST)<input type="datetime-local" id="slot" min="2020-01-01T00:00" max="2099-12-31T23:59"></label>
         <p class="muted">Only record a time agreed with the customer. New website enquiries with email consent get a reminder about one hour before the appointment. For bookings made within the hour, it goes out on the next check before the start time. Phone, WhatsApp and older enquiries need manual follow-up. No calendar invite is sent.</p>
         <div id="outcome">

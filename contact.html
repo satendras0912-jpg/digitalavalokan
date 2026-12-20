@@ -23,7 +23,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
     <link rel="stylesheet" href="/style.css?v=20261219-15" />
-    <script defer src="/analytics.js?v=20261219-15"></script>
+    <link rel="stylesheet" href="/whatsapp-brief.css?v=1" />
+    <script defer src="/analytics.js?v=20261220-brief1"></script>
+    <script defer src="/whatsapp-brief.js?v=1"></script>
     <script defer src="/workflow-review.js?v=pricing1"></script>
     <script type="application/ld+json">
       {
@@ -106,7 +108,8 @@
             <a class="button" href="tel:+918191065174" data-event="agency_call_click"
               >Call +91 81910 65174</a
             >
-            <a
+            <button type="button" hidden class="button secondary" id="prepareBrief" aria-haspopup="dialog">Start a WhatsApp enquiry</button>
+            <a id="directChat"
               class="button secondary"
               href="https://wa.me/918191065174"
               target="_blank"
@@ -118,6 +121,44 @@
           </div>
         </div>
       </section>
+      <dialog id="waDialog" aria-labelledby="waTitle">
+        <form id="waBrief" method="dialog" autocomplete="off">
+          <div class="wa-heading">
+            <p class="kicker">Digital Avalokan AI</p>
+            <button type="button" class="textlink" id="waClose">Close</button>
+          </div>
+          <h2 id="waTitle">Your WhatsApp brief</h2>
+          <p>Share business details only. Leave out personal, patient and payment information.</p>
+          <div class="enquiry-fields">
+            <label>Business type<input name="business" placeholder="Interior design" required maxlength="70" pattern=".*\S.*" /></label>
+            <label>City or service area<input name="area" placeholder="Greater Noida" required maxlength="70" pattern=".*\S.*" /></label>
+            <label class="wide">What do you need?
+              <select name="need" required>
+                <option value="">Choose a service</option>
+                <option>Video ads</option><option>Meta Ads</option><option>Google Ads</option>
+                <option>Meta and Google Ads</option><option>AI automation</option>
+                <option>Growth package</option><option>Help me choose</option>
+              </select>
+            </label>
+            <label>Service budget
+              <select name="budget" required>
+                <option value="">Choose a range</option>
+                <option>Below ₹15,000</option><option>₹15,000–24,999</option>
+                <option>₹25,000–49,999</option><option>₹50,000 or more</option><option>To discuss</option>
+              </select>
+            </label>
+            <label>When to start
+              <select name="start" required>
+                <option value="">Choose timing</option><option>This week</option>
+                <option>This month</option><option>Later</option><option>Exploring options</option>
+              </select>
+            </label>
+          </div>
+          <p class="fine">WhatsApp will receive this draft. Tap Send there to contact us. We’ll confirm a consultation separately.</p>
+          <button type="submit" class="button">Open WhatsApp draft</button>
+          <a class="textlink" href="https://wa.me/918191065174" target="_blank" rel="noopener noreferrer" data-event="agency_whatsapp_click">Chat without a brief</a>
+        </form>
+      </dialog>
       <section class="section" aria-labelledby="review-title">
         <div class="wrap enquiry-layout">
           <form
@@ -243,7 +284,8 @@
             <p><a class="textlink" href="/automation-audit" data-event="audit_open">Free automation audit →</a></p>
             <h3>Worked with Digital Avalokan?</h3>
             <p>Share your experience with our agency to help other businesses decide if we’re a good fit.</p>
-            <a
+            <button type="button" hidden class="button secondary" id="prepareBrief" aria-haspopup="dialog">Start a WhatsApp enquiry</button>
+            <a id="directChat"
               class="button secondary"
               href="https://g.page/r/CbOxO04LczOfEBM/review"
               target="_blank"
