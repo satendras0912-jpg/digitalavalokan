@@ -16,7 +16,9 @@ test("Sales priority, indexed quote plans and bookings are independent",()=>{
   assert.equal(priority(valid[0]).heat,"Hot");assert.equal(priority({deal:{need:"SEO",start:"Later",budget:"To discuss"}}).heat,"Cold");
   assert.equal(priority({deal:{need:"SEO",business:"Studio"}}).heat,"Warm");
   assert.equal(salesStep(valid[0]),"proposal");assert.equal(salesStep(valid[1]),"meeting");
-  assert.equal(salesStep({stage:"closed"}),"lost");
+  assert.equal(salesStep({stage:"closed"}),"inactive");
+  assert.equal(salesStep({stage:"cancelled"}),"inactive");
+  assert.equal(salesStep({stage:"cancelled",deal:{step:"lost"}}),"lost");
   assert.equal(followUps(data,now).find(t=>t.kind==="new").due,now+3600000);
   assert.equal(followUps([{stage:"contacted",won:true},{stage:"closed"},{stage:"test"}],now).length,0);
 });
@@ -40,5 +42,7 @@ test("Owner API enforces typed deal, accepted fields, won revenue and optimistic
   assert.equal(saved.appointment,null);assert.equal(measured,0);
   assert.equal(await run({...deal,step:"won"},{won:true,paise:1200075}),200);
   assert.equal(saved.revenue_inr,12000.75);
+  assert.equal(await run({...deal,step:"new"},{stage:"cancelled"}),200);
+  assert.equal(await run({...deal,step:"lost"},{stage:"closed"}),200);
   stale=true;assert.equal(await run(deal),409);
 });

@@ -50,7 +50,7 @@ const packages={
 };
 function salesStep(r){
   if(r.won)return "won";
-  if(["closed","cancelled"].includes(r.stage))return "lost";
+  if(["closed","cancelled"].includes(r.stage))return r.deal?.step==="lost"?"lost":"inactive";
   const step=r.deal?.step;
   if(["qualified","meeting","proposal"].includes(step))return step;
   return step==="new"?"new":isBooked(r)?"meeting":"new";
@@ -65,9 +65,12 @@ function priority(r){
 function drawPipeline(leads){
   const totals=byId("totals"), lanes=byId("pipeline");
   totals.replaceChildren();lanes.replaceChildren();
-  const open=leads.filter(r=>!["won","lost"].includes(salesStep(r)));
+  const open=leads.filter(r=>!["won","lost","inactive"].includes(salesStep(r)));
   const value=a=>rupees(a.reduce((s,r)=>s+(r.deal?.value||0),0));
   const won=leads.filter(r=>r.won);
+  const inactive=leads.filter(r=>salesStep(r)==="inactive").length;
+  byId("inactiveInfo").textContent=inactive?inactive+" cancelled or closed without a sales outcome. These remain in the register and are excluded from open value and Lost.":"";
+  byId("inactiveInfo").hidden=!inactive;
   for(const [label,n] of [["Open pipeline",value(open)],["Collected",rupees(won.reduce((s,r)=>s+r.paise,0))],["Hot · open",open.filter(r=>priority(r).heat==="Hot").length],["Win rate",pct(won.length,leads.length)]]){
     const c=node("div");c.append(node("small",label),node("strong",n));totals.append(c);
   }
@@ -85,7 +88,7 @@ function drawPipeline(leads){
   }
 }
 function dealData(){
-  const d={step:current&&byId("newStage").value!=="test"?byId("step").value:"new",
+  const d={step:current&&byId("step").value!=="inactive"&&byId("newStage").value!=="test"?byId("step").value:"new",
     service:byId("service").value,value:Math.round(Number(byId("value").value)*100)};
   for(const k of ["client","scope","business","area","need","budget","start"]){
     const t=byId(["client","scope"].includes(k)?k:"wa-"+k).value.trim();
@@ -119,6 +122,8 @@ function previewProposal(){
 }
 function setupSales(){
   for(const [k,v] of Object.entries(steps))for(const id of ["step","salesFilter"])byId(id).add(new Option(v,k));
+  byId("salesFilter").add(new Option("No outcome","inactive"));
+  byId("step").add(new Option("No outcome","inactive"));
   for(const [k,v] of Object.entries(packages))byId("service").add(new Option(v[0],k));
   byId("service").onchange=()=>{
     const pack=packages[byId("service").value];
@@ -134,6 +139,7 @@ function setupSales(){
   byId("proposal").onclose=()=>byId("sheet").replaceChildren();
   byId("step").onchange=()=>{
     const step=byId("step").value,s=byId("newStage");
+    if(step==="inactive"){toggleTime();return;}
     if(step==="lost"){
       s.value=s.value==="booked"?"cancelled":"closed";
     }else if(["closed","cancelled","test"].includes(s.value)||step==="won"&&s.value==="new")s.value=step==="new"?"new":"contacted";
@@ -142,8 +148,8 @@ function setupSales(){
   byId("newStage").onchange=()=>{
     const s=byId("newStage").value,d=byId("step");
     if(s==="test")d.value="new";
-    else if(["cancelled","closed"].includes(s))d.value="lost";
-    else if(d.value==="lost"||s==="new"&&d.value==="won")d.value="new";
+    else if(["cancelled","closed"].includes(s))d.value=d.value==="lost"?"lost":"inactive";
+    else if(["lost","inactive"].includes(d.value)||s==="new"&&d.value==="won")d.value="new";
     if(s==="booked"&&["new","qualified"].includes(d.value))d.value="meeting";
     toggleTime();
   };
@@ -236,7 +242,7 @@ function logout(message=""){
   byId("stage").value="";
   queueLimit=5;
   byId("queueFilter").value="";
-  for(const field of ["pipeline","totals","queue","queueCount","context","rows","campaigns","activity","metrics","sync","editTitle","editError"])byId(field).replaceChildren();
+  for(const field of ["inactiveInfo","pipeline","totals","queue","queueCount","context","rows","campaigns","activity","metrics","sync","editTitle","editError"])byId(field).replaceChildren();
   byId("logout").hidden=byId("dashboard").hidden=true;
   byId("gate").hidden=false;
   byId("status").textContent=message;
@@ -299,8 +305,8 @@ function draw(){
     item.append(head,node("p",date(rec.received_at)+" · "+rec.campaign,"muted"));
     if(rec.stage!=="test"){
       const line=node("div",undefined,"signals");
-      line.append(node("span",steps[step],"pill"));
-      if(!["won","lost"].includes(step))line.append(node("span",rating.heat+" · "+rating.score,"pill "+rating.heat));
+      line.append(node("span",steps[step]||"No outcome","pill"));
+      if(!["won","lost","inactive"].includes(step))line.append(node("span",rating.heat+" · "+rating.score,"pill "+rating.heat));
       if(packages[rec.deal?.service])line.append(node("span",packages[rec.deal.service][0]));
       if(rec.deal?.value)line.append(node("b",rupees(rec.deal.value)+" quoted"));
       item.append(line);
@@ -339,6 +345,8 @@ function briefText(rec){
 }
 function toggleTime(){
   const stage=byId("newStage").value;
+  const inactiveOption=byId("step").querySelector('[value="inactive"]');
+  inactiveOption.disabled=inactiveOption.hidden=!["closed","cancelled"].includes(stage);
   byId("shortcuts").hidden=byId("reviewWhen").hidden=byId("reviewAt").disabled=!current||stage!=="contacted";
   byId("outcome").hidden=byId("amount").disabled=!current||byId("step").value!=="won";
   const needed=Boolean(current)&&stage==="booked";
