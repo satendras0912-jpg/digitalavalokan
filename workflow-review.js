@@ -8,6 +8,15 @@
     "google-ads": "Google Ads management",
     "business-ai-automation": "Custom AI automation",
   };
+  const packages = {
+    "video": "AI video ads (two 15-second videos)",
+    "meta": "Meta Ads monthly management",
+    "google": "Google Ads monthly management",
+    "both": "Meta and Google Ads monthly management",
+    "automation": "AI workflow setup",
+    "growth": "Complete Growth monthly package",
+    "enterprise": "Enterprise automation quote",
+  };
   const examples = {
     "salessetu": "Lead workflow",
     "kavyarpit-realty": "Property website",
@@ -22,9 +31,11 @@
   };
   const query = new URLSearchParams(location.search);
   const industry = query.get("industry");
+  const packageKey = query.get("package");
   const serviceKey = query.get("service");
   const example = query.get("example");
   const topic = !document.getElementById("review-title") ? ""
+    : Object.hasOwn(packages, packageKey) ? packages[packageKey]
     : Object.hasOwn(topics, serviceKey) ? topics[serviceKey]
     : Object.hasOwn(examples, example) ? examples[example]
     : Object.hasOwn(industries, industry) ? industries[industry][0] : "";
