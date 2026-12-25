@@ -1,5 +1,6 @@
 // The browser presents a Google ID token, not a Supabase user token.
 // Only the bounded, unauthenticated counter is available without owner verification.
+import { validRevenue } from "../_shared/agency-revenue.ts";
 import { recordBooking } from "../_shared/measurement.ts";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@6.1.0";
 const client = "1071616217585-kvuqnvu10o3a1f5eqnn64k1blh60rv6l.apps.googleusercontent.com";
@@ -82,6 +83,31 @@ Deno.serve(async(req:Request)=>{
     if(allowed.length!==1||payload.email!==allowed[0].mailbox)return reply({},403);
   }catch{return reply({},401);}
   try {
+    if(body.action==="revenue_list"){
+      const rows=await pageAll("agency_revenue_records?archived=eq.false&select=id,kind,payload,version&order=id");
+      return reply({rows});
+    }
+    if(body.action==="revenue_save" || body.action==="revenue_archive"){
+      const {id,kind,payload,version}=body;
+      const archive=body.action==="revenue_archive";
+      if(typeof id!=="string" || !uuid.test(id) || typeof kind!=="string" ||
+        !["prospects","tasks","proposals","clients","transactions","team"].includes(kind) ||
+        !Number.isSafeInteger(version) || version<0 || version>=2147483647 ||
+        (archive ? version===0 : !validRevenue(kind,payload)))return reply({},422);
+      if(!archive && payload.owner && payload.owner!=="Founder"){
+        const member=await db("agency_revenue_records?kind=eq.team&archived=eq.false&select=id&id=eq."+payload.owner);
+        if(member.length!==1)return reply({},422);
+      }
+      const table="agency_revenue_records";
+      const changed=version===0
+        ? await db(table,{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},
+            body:JSON.stringify({id,kind,payload})})
+        : await db(table+"?id=eq."+id+"&kind=eq."+kind+"&version=eq."+version+"&archived=eq.false",{
+            method:"PATCH",headers:{Prefer:"return=representation"},
+            body:JSON.stringify({...(archive?{archived:true}:{payload}),version:version+1,updated_at:new Date().toISOString()})});
+      if(changed?.length!==1)return reply({},409);
+      return reply({ok:true});
+    }
     if(body.action==="list"){
       const [enquiries,tracking,counts]=await Promise.all([
         pageAll("workflow_review_enquiries?lead_type=eq.agency_workflow_review&select=id,received_at,name,business,email,workflow,utm_source,utm_medium,utm_campaign&order=received_at.desc,id"),
