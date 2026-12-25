@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com https://fgtxbwvpghpkurpabvor.supabase.co; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Agency Revenue | Digital Avalokan AI</title>
+<link rel="stylesheet" href="/agency-revenue.css">
+<script defer src="/owner.js?v=20261225-revenue"></script>
+<script defer src="/agency-revenue.js"></script>
+</head>
+<body>
+<section id="revenueGate" class="card">
+  <div class="eyebrow">Digital Avalokan AI</div>
+  <h1>Agency revenue</h1>
+  <p>Sign in with the authorised owner account.</p>
+  <div id="google"></div>
+  <p id="signInMessage" aria-live="polite"></p>
+  <a href="/owner">Agency Sales CRM</a>
+</section>
+<div class="app" id="workspace" hidden>
+<div id="mobileOverlay" class="mobile-overlay"></div>
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="brandmark">DA</div><div><strong>Digital Avalokan</strong><small>AI Agency</small></div></div>
+<div class="side-label">Workspace</div><nav class="nav" id="nav"></nav>
+<div class="side-bottom"><a class="crm" href="/owner">Agency Sales CRM</a>
+<button id="reloadData" class="ghost">Refresh records</button>
+<button id="signOut" class="ghost">Sign out</button></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb"><button class="mobile-menu" aria-label="Open navigation" id="menu">☰</button><span>Agency workspace &nbsp;/&nbsp; </span><strong id="crumb">Overview</strong></div><div class="right"><input type="month" id="month" class="month" min="2000-01" max="2099-12" aria-label="Reporting month"><div class="avatar" aria-label="Agency owner">DA</div><div class="owner"><b>Agency Owner</b>Owner access</div></div></header>
+<div class="content" id="content"></div>
+</main></div>
+<div class="modal-backdrop" id="backdrop" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-top"><h2 id="modalTitle">Add record</h2><button class="close" id="closeModal" aria-label="Close">×</button></div><form id="recordForm"><div class="field-grid" id="fields"></div><div class="modal-actions"><button type="button" class="btn secondary" id="cancel">Cancel</button><button type="submit" class="btn primary">Save record</button></div></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>

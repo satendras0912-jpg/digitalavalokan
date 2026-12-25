@@ -232,6 +232,7 @@ function drawQueue(){
   byId("moreTasks").hidden=matches.length<=queueLimit;
 }
 function logout(message=""){
+  if(byId("revenueGate")){window.revenueLogout(message);return;}
   token=""; serial++; records=[];counts=[];current=null;
   clearTimeout(expiry);clearInterval(poll);
   byId("proposal").close();byId("sheet").replaceChildren();
@@ -416,6 +417,7 @@ function connect({credential}){
   refresh();
 }
 function init(){
+  if(byId("revenueGate"))return;
   for(const key of Object.keys(stages)){
     for(const field of ["stage","newStage"])byId(field).add(new Option(stages[key],key));
   }
